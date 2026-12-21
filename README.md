@@ -14,7 +14,7 @@ config = { preset = "lenovo-legion", engine = "qemu-next" }
 
 ## 默认行为（预设模式）
 
-1. **完整硬件身份**：自动生成自洽的 SMBIOS Type 0/1/2/3（含 `chassis-type`）/4/11/17（按实际 `-m` 内存容量匹配真实 8G/16G/32G DDR5 料号）、ACPI OEM 表头与隐藏 `QEMU0002`、Q35 全局及各 PCIe/xHCI/NVMe/网卡 ID、NVMe 型号/固件/`SubNQN`、SATA/光驱型号清理。
+1. **完整硬件身份**：自动生成自洽的 SMBIOS Type 0/1/2/3（含 `chassis-type`）/4/11/17（按实际 `-m` 内存容量匹配真实 8G/16G/32G DDR5 料号，并自动设置笔记本 `SODIMM` / 台式机 `DIMM` 与 `DDR5` 类型）、ACPI OEM 表头、隐藏 `QEMU0002` 与 `WAET`、Q35 全局及各 PCIe Root Port（含桥 SSVID）/xHCI/NVMe/网卡 ID、NVMe 型号/固件/`SubNQN`、SATA/光驱型号清理。
 2. **网卡型号可选 + 自动替换真实 OUI MAC**：默认沿用 `e1000e`（Win11 免驱），可选 `pci.nic.model = "igb"` 切换 Intel 82576 多队列网卡；若当前 MAC 带有 `0x02` 本地管理位（Kiln 默认派生）或虚拟化 OUI，自动替换为匹配当前品牌的真实厂商 OUI MAC；若 `vm.toml` 已填合法厂商 MAC 则原样保留。
 3. **CPU 完整隐藏（`cpu.mode = "hidden"`）**：默认清掉 `hv-*` 并加上 `kvm=off,hypervisor=off`（不留 `KVMKVMKVM` 半隐藏状态）；如需保留 Kiln 原生 Hyper-V 优化，设 `cpu = { mode = "keep" }`。
 4. **品牌与 BIOS 版本严格同步的 ACPI 电池表**：已为全部 5 套预设（含联想全部 4 个 BIOS 版本 `LPCN52WW/56WW/59WW/61WW`）内置表头逐字节对齐的电池 SSDT；笔记本预设在 `vm.toml` 未手动配置 `[[acpi_table]]` 时自动挂载对应版本电池表；台式机预设默认不挂，需要规避笔记本独显 Error 43 时设 `acpi = { auto_battery = true }` 即可自动挂载。

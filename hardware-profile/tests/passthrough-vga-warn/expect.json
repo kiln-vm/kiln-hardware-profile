@@ -32,7 +32,7 @@
     },
     {
       "id": "hardware-profile:smbios-type17",
-      "after": "-smbios type=17,loc_pfx=DIMM 0,bank=P0 CHANNEL A,manufacturer=SK Hynix,part=HMCG66MEBSA092N,serial=64544E89,speed=4800"
+      "after": "-smbios type=17,loc_pfx=DIMM 0,bank=P0 CHANNEL A,manufacturer=SK Hynix,part=HMCG66MEBSA092N,serial=64544E89,speed=4800,form_factor=13,mem_type=34"
     },
     {
       "id": "hardware-profile:acpi-0",
@@ -45,32 +45,32 @@
     {
       "id": "machine",
       "before": "-machine q35,accel=kvm,smm=on,vmport=off,hpet=off,memory-backend=kiln-ram,pflash0=kiln-fw-code,pflash1=kiln-fw-vars",
-      "after": "-machine q35,accel=kvm,smm=on,vmport=off,hpet=off,memory-backend=kiln-ram,pflash0=kiln-fw-code,pflash1=kiln-fw-vars,x-oem-id=LENOVO,x-oem-table-id=LPCN52WW,x-oem-creator-id=LPCN,x-fwcfg-acpi=off,x-pci-subvendor-id=0x17aa,x-pci-subdevice-id=0x3812"
+      "after": "-machine q35,accel=kvm,smm=on,vmport=off,hpet=off,memory-backend=kiln-ram,pflash0=kiln-fw-code,pflash1=kiln-fw-vars,x-oem-id=LENOVO,x-oem-table-id=LPCN52WW,x-oem-creator-id=LPCN,x-fwcfg-acpi=off,x-acpi-waet=off,x-pci-subvendor-id=0x17aa,x-pci-subdevice-id=0x3812"
     },
     {
       "id": "kiln-rp0",
       "before": "-device pcie-root-port,id=kiln-rp0,bus=pcie.0,chassis=1,port=0x10,addr=0x2.0,multifunction=on",
-      "after": "-device pcie-root-port,id=kiln-rp0,bus=pcie.0,chassis=1,port=0x10,addr=0x2.0,multifunction=on,x-id-vendor=0x1022,x-id-device=0x1483"
+      "after": "-device pcie-root-port,id=kiln-rp0,bus=pcie.0,chassis=1,port=0x10,addr=0x2.0,multifunction=on,x-id-vendor=0x1022,x-id-device=0x1483,x-id-subvendor=0x17aa,x-id-subdevice=0x3812"
     },
     {
       "id": "kiln-rp1",
       "before": "-device pcie-root-port,id=kiln-rp1,bus=pcie.0,chassis=2,port=0x11,addr=0x2.1",
-      "after": "-device pcie-root-port,id=kiln-rp1,bus=pcie.0,chassis=2,port=0x11,addr=0x2.1,x-id-vendor=0x1022,x-id-device=0x1483"
+      "after": "-device pcie-root-port,id=kiln-rp1,bus=pcie.0,chassis=2,port=0x11,addr=0x2.1,x-id-vendor=0x1022,x-id-device=0x1483,x-id-subvendor=0x17aa,x-id-subdevice=0x3812"
     },
     {
       "id": "kiln-rp2",
       "before": "-device pcie-root-port,id=kiln-rp2,bus=pcie.0,chassis=3,port=0x12,addr=0x2.2",
-      "after": "-device pcie-root-port,id=kiln-rp2,bus=pcie.0,chassis=3,port=0x12,addr=0x2.2,x-id-vendor=0x1022,x-id-device=0x1483"
+      "after": "-device pcie-root-port,id=kiln-rp2,bus=pcie.0,chassis=3,port=0x12,addr=0x2.2,x-id-vendor=0x1022,x-id-device=0x1483,x-id-subvendor=0x17aa,x-id-subdevice=0x3812"
     },
     {
       "id": "kiln-rp3",
       "before": "-device pcie-root-port,id=kiln-rp3,bus=pcie.0,chassis=4,port=0x13,addr=0x2.3",
-      "after": "-device pcie-root-port,id=kiln-rp3,bus=pcie.0,chassis=4,port=0x13,addr=0x2.3,x-id-vendor=0x1022,x-id-device=0x1483"
+      "after": "-device pcie-root-port,id=kiln-rp3,bus=pcie.0,chassis=4,port=0x13,addr=0x2.3,x-id-vendor=0x1022,x-id-device=0x1483,x-id-subvendor=0x17aa,x-id-subdevice=0x3812"
     },
     {
       "id": "kiln-rp4",
       "before": "-device pcie-root-port,id=kiln-rp4,bus=pcie.0,chassis=5,port=0x14,addr=0x2.4",
-      "after": "-device pcie-root-port,id=kiln-rp4,bus=pcie.0,chassis=5,port=0x14,addr=0x2.4,x-id-vendor=0x1022,x-id-device=0x1483"
+      "after": "-device pcie-root-port,id=kiln-rp4,bus=pcie.0,chassis=5,port=0x14,addr=0x2.4,x-id-vendor=0x1022,x-id-device=0x1483,x-id-subvendor=0x17aa,x-id-subdevice=0x3812"
     },
     {
       "id": "kiln-xhci",

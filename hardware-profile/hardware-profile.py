@@ -683,6 +683,8 @@ def build_preset_profile(
                 "part": mp["part"],
                 "serial": mem_serial,
                 "speed": mp["speed"],
+                "form_factor": 13 if is_laptop else 9,
+                "mem_type": 34,
             },
         },
         "acpi": {
@@ -690,6 +692,7 @@ def build_preset_profile(
             "oem_table_id": rel["table_id"].strip(),
             "oem_creator_id": rel["creator_id"].strip(),
             "hide_fwcfg": True,
+            "hide_waet": True,
             "disable_tco": True,
             "auto_battery": is_laptop,
             "tables": [],
@@ -697,7 +700,12 @@ def build_preset_profile(
         "pci": {
             "subvendor_id": tmpl["subvendor_id"],
             "subdevice_id": subdev,
-            "root_port": {"vendor_id": rp_vid, "device_id": rp_did},
+            "root_port": {
+                "vendor_id": rp_vid,
+                "device_id": rp_did,
+                "subvendor_id": tmpl["subvendor_id"],
+                "subdevice_id": subdev,
+            },
             "xhci": {
                 "vendor_id": xhci_vid,
                 "device_id": xhci_did,
@@ -833,13 +841,21 @@ def validate_user_config(config: dict) -> dict:
             ]
         if "memory" in sb_in:
             mm = sb_in["memory"]
-            check_keys(mm, {"locator_prefix", "bank", "manufacturer", "part", "serial", "asset", "speed"}, "config.smbios.memory")
+            check_keys(
+                mm,
+                {"locator_prefix", "bank", "manufacturer", "part", "serial", "asset", "speed", "form_factor", "mem_type"},
+                "config.smbios.memory",
+            )
             mmo: dict = {}
             for k in ("locator_prefix", "bank", "manufacturer", "part", "serial", "asset"):
                 if k in mm:
                     mmo[k] = check_str(mm[k], f"config.smbios.memory.{k}", 64)
             if "speed" in mm:
                 mmo["speed"] = check_int(mm["speed"], "config.smbios.memory.speed", 400, 20000)
+            if "form_factor" in mm:
+                mmo["form_factor"] = check_int(mm["form_factor"], "config.smbios.memory.form_factor", 1, 255)
+            if "mem_type" in mm:
+                mmo["mem_type"] = check_int(mm["mem_type"], "config.smbios.memory.mem_type", 1, 255)
             sb_out["memory"] = mmo
         out["smbios"] = sb_out
 
@@ -847,7 +863,7 @@ def validate_user_config(config: dict) -> dict:
         ac = config["acpi"]
         check_keys(
             ac,
-            {"oem_id", "oem_table_id", "oem_creator_id", "hide_fwcfg", "disable_tco", "auto_battery", "tables"},
+            {"oem_id", "oem_table_id", "oem_creator_id", "hide_fwcfg", "hide_waet", "disable_tco", "auto_battery", "tables"},
             "config.acpi",
         )
         aco: dict = {}
@@ -859,6 +875,8 @@ def validate_user_config(config: dict) -> dict:
             aco["oem_creator_id"] = check_str(ac["oem_creator_id"], "config.acpi.oem_creator_id", 4)
         if "hide_fwcfg" in ac:
             aco["hide_fwcfg"] = check_bool(ac["hide_fwcfg"], "config.acpi.hide_fwcfg")
+        if "hide_waet" in ac:
+            aco["hide_waet"] = check_bool(ac["hide_waet"], "config.acpi.hide_waet")
         if "disable_tco" in ac:
             aco["disable_tco"] = check_bool(ac["disable_tco"], "config.acpi.disable_tco")
         if "auto_battery" in ac:
@@ -887,7 +905,7 @@ def validate_user_config(config: dict) -> dict:
             pco["subdevice_id"] = check_hex16(pc["subdevice_id"], "config.pci.subdevice_id")
         if "root_port" in pc:
             rp = pc["root_port"]
-            check_keys(rp, {"vendor_id", "device_id"}, "config.pci.root_port")
+            check_keys(rp, {"vendor_id", "device_id", "subvendor_id", "subdevice_id"}, "config.pci.root_port")
             pco["root_port"] = {k: check_hex16(rp[k], f"config.pci.root_port.{k}") for k in rp}
         if "xhci" in pc:
             xh = pc["xhci"]
@@ -1073,6 +1091,16 @@ def apply_smbios(args: list[dict], smbios: dict, plugin_name: str, is_qemu_next:
             t17.append((k, mm[k]))
     if "speed" in mm:
         t17.append(("speed", str(mm["speed"])))
+    if "form_factor" in mm:
+        if is_qemu_next:
+            t17.append(("form_factor", str(mm["form_factor"])))
+        else:
+            skipped_next.append("smbios.memory.form_factor (form_factor)")
+    if "mem_type" in mm:
+        if is_qemu_next:
+            t17.append(("mem_type", str(mm["mem_type"])))
+        else:
+            skipped_next.append("smbios.memory.mem_type (mem_type)")
     upsert_smbios(None, f"{plugin_name}:smbios-type17", 17, t17)
 
 
@@ -1104,6 +1132,11 @@ def apply_machine_and_acpi(
                 opts = set_opt(opts, "x-fwcfg-acpi", "off")
             else:
                 skipped_next.append("acpi.hide_fwcfg (x-fwcfg-acpi=off)")
+        if acpi.get("hide_waet"):
+            if is_qemu_next:
+                opts = set_opt(opts, "x-acpi-waet", "off")
+            else:
+                skipped_next.append("acpi.hide_waet (x-acpi-waet=off)")
         if "subvendor_id" in pci:
             if is_qemu_next:
                 opts = set_opt(opts, "x-pci-subvendor-id", pci["subvendor_id"])
@@ -1199,10 +1232,14 @@ def apply_devices(
         if drv == "pcie-root-port" and rp_cfg:
             if is_qemu_next:
                 opts = split_opts(arg.get("value") or "")
-                if "vendor_id" in rp_cfg:
-                    opts = set_opt(opts, "x-id-vendor", rp_cfg["vendor_id"])
-                if "device_id" in rp_cfg:
-                    opts = set_opt(opts, "x-id-device", rp_cfg["device_id"])
+                for cfg_k, q_k in (
+                    ("vendor_id", "x-id-vendor"),
+                    ("device_id", "x-id-device"),
+                    ("subvendor_id", "x-id-subvendor"),
+                    ("subdevice_id", "x-id-subdevice"),
+                ):
+                    if cfg_k in rp_cfg:
+                        opts = set_opt(opts, q_k, rp_cfg[cfg_k])
                 arg["value"] = join_opts(opts)
             else:
                 rp_skipped = True
