@@ -39,6 +39,26 @@
       "after": "-acpitable file=@{hardware-profile:acpi-0}"
     },
     {
+      "id": "hardware-profile:fwcfg-firmware-vendor",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-vendor,string=Dell Inc."
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-revision",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-revision,string=0x00010015"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-id,string=DELL"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-table-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-table-id,string=CBX3"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-creator-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-creator-id,string=ASL"
+    },
+    {
       "id": "hardware-profile:ich9-disable-tco",
       "after": "-global ICH9-LPC.enable_tco=off"
     },

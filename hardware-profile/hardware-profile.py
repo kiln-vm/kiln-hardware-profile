@@ -4,7 +4,8 @@
 Injects coherent OEM hardware identity into a Kiln Plan v2:
 - SMBIOS Type 0 / 1 / 2 / 3 (with qemu-next chassis-type) / 4 / 11 / 17
 - ACPI OEM header alignment (x-oem-id, x-oem-table-id, qemu-next x-oem-creator-id,
-  x-fwcfg-acpi=off), optional ICH9-LPC.enable_tco=off, and optional assets/ .aml tables
+  x-fwcfg-acpi=off, x-acpi-waet=off), optional ICH9-LPC.enable_tco=off, and optional assets/ .aml tables
+- Dynamic OVMF UEFI firmware identity via standard QEMU -fw_cfg (opt/org.kiln/*)
 - PCI global subsystem ID (qemu-next x-pci-subvendor-id / x-pci-subdevice-id) and
   per-device PCI ID overrides (Root Ports, xHCI, NVMe, NICs)
 - NVMe controller model, firmware-version, SubNQN (nvme-subsys + nvme-ns), and
@@ -695,6 +696,7 @@ def build_preset_profile(
             "hide_waet": True,
             "disable_tco": True,
             "auto_battery": is_laptop,
+            "fw_cfg": True,
             "tables": [],
         },
         "pci": {
@@ -863,7 +865,18 @@ def validate_user_config(config: dict) -> dict:
         ac = config["acpi"]
         check_keys(
             ac,
-            {"oem_id", "oem_table_id", "oem_creator_id", "hide_fwcfg", "hide_waet", "disable_tco", "auto_battery", "tables"},
+            {
+                "oem_id",
+                "oem_table_id",
+                "oem_creator_id",
+                "oem_revision",
+                "hide_fwcfg",
+                "hide_waet",
+                "disable_tco",
+                "auto_battery",
+                "fw_cfg",
+                "tables",
+            },
             "config.acpi",
         )
         aco: dict = {}
@@ -873,6 +886,8 @@ def validate_user_config(config: dict) -> dict:
             aco["oem_table_id"] = check_str(ac["oem_table_id"], "config.acpi.oem_table_id", 8)
         if "oem_creator_id" in ac:
             aco["oem_creator_id"] = check_str(ac["oem_creator_id"], "config.acpi.oem_creator_id", 4)
+        if "oem_revision" in ac:
+            aco["oem_revision"] = check_int(ac["oem_revision"], "config.acpi.oem_revision", 0, 0xFFFFFFFF)
         if "hide_fwcfg" in ac:
             aco["hide_fwcfg"] = check_bool(ac["hide_fwcfg"], "config.acpi.hide_fwcfg")
         if "hide_waet" in ac:
@@ -881,6 +896,8 @@ def validate_user_config(config: dict) -> dict:
             aco["disable_tco"] = check_bool(ac["disable_tco"], "config.acpi.disable_tco")
         if "auto_battery" in ac:
             aco["auto_battery"] = check_bool(ac["auto_battery"], "config.acpi.auto_battery")
+        if "fw_cfg" in ac:
+            aco["fw_cfg"] = check_bool(ac["fw_cfg"], "config.acpi.fw_cfg")
         if "tables" in ac:
             tbls = ac["tables"]
             if not isinstance(tbls, list):
@@ -1191,6 +1208,65 @@ def apply_machine_and_acpi(
             insert_pos += 1
 
 
+def parse_bios_release_u32(release: str) -> str | None:
+    m = RELEASE_RE.match(release.strip())
+    if not m:
+        return None
+    major_s, minor_s = release.strip().split(".", 1)
+    major, minor = int(major_s), int(minor_s)
+    if not (0 <= major <= 0xFFFF and 0 <= minor <= 0xFFFF):
+        return None
+    return f"0x{((major << 16) | minor):08x}"
+
+
+def apply_fwcfg(
+    args: list[dict],
+    smbios: dict,
+    acpi: dict,
+    plugin_name: str,
+) -> None:
+    """Emit standard QEMU -fw_cfg opt/org.kiln/* entries for dynamic kiln-ovmf."""
+    if not acpi.get("fw_cfg", True):
+        return
+    bios = smbios.get("bios") or {}
+    entries: list[tuple[str, str, str]] = []
+    if "vendor" in bios:
+        entries.append(("fwcfg-firmware-vendor", "opt/org.kiln/firmware-vendor", bios["vendor"]))
+    if "release" in bios:
+        rev_hex = parse_bios_release_u32(bios["release"])
+        if rev_hex is not None:
+            entries.append(("fwcfg-firmware-revision", "opt/org.kiln/firmware-revision", rev_hex))
+    if "oem_id" in acpi:
+        entries.append(("fwcfg-acpi-oem-id", "opt/org.kiln/acpi-oem-id", acpi["oem_id"]))
+    if "oem_table_id" in acpi:
+        entries.append(("fwcfg-acpi-oem-table-id", "opt/org.kiln/acpi-oem-table-id", acpi["oem_table_id"]))
+    if "oem_creator_id" in acpi:
+        entries.append(("fwcfg-acpi-creator-id", "opt/org.kiln/acpi-creator-id", acpi["oem_creator_id"]))
+    if "oem_revision" in acpi:
+        entries.append(("fwcfg-acpi-oem-revision", "opt/org.kiln/acpi-oem-revision", f"0x{acpi['oem_revision']:x}"))
+
+    if not entries:
+        return
+
+    insert_pos = max(
+        (i for i, a in enumerate(args) if a.get("flag") in ("-acpitable", "-smbios")),
+        default=len(args) - 1,
+    ) + 1
+    for suffix, key_name, val in entries:
+        arg_id = f"{plugin_name}:{suffix}"
+        if find_arg_index(args, arg_id) is not None:
+            continue
+        args.insert(
+            insert_pos,
+            {
+                "id": arg_id,
+                "flag": "-fw_cfg",
+                "value": join_opts([("name", key_name), ("string", val)]),
+            },
+        )
+        insert_pos += 1
+
+
 def is_local_or_virt_mac(mac: str) -> bool:
     parts = mac.lower().split(":")
     if len(parts) != 6:
@@ -1496,6 +1572,13 @@ def run_audit(
                 global_subvendor = sv
                 if sv in VIRT_PCI_VENDORS:
                     hard_issues.append(f"-machine x-pci-subvendor-id={sv} 为虚拟化默认厂商 ID")
+        elif flag == "-fw_cfg":
+            fname = get_opt(opts, "name") or ""
+            fval = get_opt(opts, "string")
+            if fname.startswith("opt/org.kiln/") and fval:
+                bad = find_virt_marker(fval)
+                if bad:
+                    hard_issues.append(f"-fw_cfg {fname} 包含虚拟化字样 {bad}（{fval}）")
         elif flag == "-cpu":
             has_hv = any(k and k.startswith("hv-") for k, _ in opts)
             kvm_off = get_opt(opts, "kvm") == "off"
@@ -1624,6 +1707,7 @@ def main() -> None:
 
     apply_smbios(args, profile["smbios"], plugin_name, is_qemu_next, skipped_next)
     apply_machine_and_acpi(plan, profile["acpi"], profile["pci"], plugin_name, battery_asset, assets_dir, is_qemu_next, skipped_next)
+    apply_fwcfg(args, profile["smbios"], profile["acpi"], plugin_name)
     apply_devices(args, profile["pci"], profile["disks"], plugin_name, tmpl, deriver, is_qemu_next, skipped_next)
     apply_cpu(args, profile["cpu"], host, warnings)
 

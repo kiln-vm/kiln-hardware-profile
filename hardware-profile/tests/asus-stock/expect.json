@@ -32,6 +32,26 @@
       "after": "-smbios type=17,loc_pfx=DIMM 0,bank=P0 CHANNEL A,manufacturer=SK Hynix,part=HMCG66AEBUA081N,serial=4198CB47,speed=4800"
     },
     {
+      "id": "hardware-profile:fwcfg-firmware-vendor",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-vendor,string=American Megatrends Inc."
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-revision",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-revision,string=0x0005001b"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-id,string=ALASKA"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-table-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-table-id,string=A M I"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-creator-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-creator-id,string=AMI"
+    },
+    {
       "id": "hardware-profile:ich9-disable-tco",
       "after": "-global ICH9-LPC.enable_tco=off"
     },

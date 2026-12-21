@@ -15,6 +15,26 @@
       "after": "-smbios type=3,serial=8WQTHX2FN49H,manufacturer=Micro-Star International Co.,, Ltd.,chassis-type=3"
     },
     {
+      "id": "hardware-profile:fwcfg-firmware-vendor",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-vendor,string=American Megatrends International,, LLC."
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-revision",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-revision,string=0x0005001b"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-id,string=ALASKA"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-table-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-table-id,string=A M I"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-creator-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-creator-id,string=AMI"
+    },
+    {
       "id": "machine",
       "before": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram",
       "after": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram,x-oem-id=ALASKA,x-oem-table-id=A M I,x-oem-creator-id=AMI,x-fwcfg-acpi=off,x-pci-subvendor-id=0x1462,x-pci-subdevice-id=0x7d75"
