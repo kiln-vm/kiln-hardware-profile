@@ -1,0 +1,58 @@
+schema = 2
+name = "win11-custom"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+
+[memory]
+size = "4G"
+
+[[disk]]
+id = "disk0"
+path = "/var/lib/kiln/images/custom.qcow2"
+boot = 1
+
+[[network]]
+id = "net0"
+mode = "user"
+mac = "00:e0:4c:aa:bb:cc"
+
+[identity]
+seed = "3333333333333333333333333333333333333333333333333333333333333333"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+engine = "qemu-next"
+[plugin.config.smbios.bios]
+vendor = "American Megatrends International, LLC."
+version = "1.K0"
+release = "5.27"
+vm_off = true
+[plugin.config.smbios.system]
+manufacturer = "Micro-Star International Co., Ltd."
+product = "MS-7D75"
+[plugin.config.smbios.chassis]
+manufacturer = "Micro-Star International Co., Ltd."
+chassis_type = 3
+[plugin.config.acpi]
+oem_id = "ALASKA"
+oem_table_id = "A M I"
+oem_creator_id = "AMI"
+hide_fwcfg = true
+[plugin.config.pci]
+subvendor_id = "0x1462"
+subdevice_id = "0x7d75"
+[plugin.config.disks.by_id.disk0]
+model = "Samsung SSD 990 PRO 1TB"
+firmware_version = "4B2QJXD7"
+vendor_id = "0x144d"
+device_id = "0xa80c"
+use_subsys = true
+[plugin.config.cpu]
+hide_kvm = true
+hide_hypervisor = true
+strip_hyperv = true

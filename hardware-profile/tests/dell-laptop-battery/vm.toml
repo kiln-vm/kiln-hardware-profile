@@ -1,0 +1,31 @@
+schema = 2
+name = "win11-dell"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "8G"
+
+[display]
+type = "none"
+
+[[disk]]
+id = "disk0"
+path = "/var/lib/kiln/images/win11-dell.qcow2"
+boot = 1
+
+[[network]]
+id = "net0"
+mode = "user"
+
+[identity]
+seed = "9999999999999999999999999999999999999999999999999999999999999999"
+
+[[plugin]]
+name = "hardware-profile"
+config = { preset = "dell-xps", engine = "qemu-next" }

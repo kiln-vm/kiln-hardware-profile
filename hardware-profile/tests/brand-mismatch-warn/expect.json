@@ -1,0 +1,23 @@
+{
+  "args": [
+    {
+      "id": "smbios-type1",
+      "before": "-smbios type=1,serial=BGEMS3GHGWG3",
+      "after": "-smbios type=1,serial=BGEMS3GHGWG3,manufacturer=LENOVO"
+    },
+    {
+      "id": "machine",
+      "before": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram",
+      "after": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram,x-pci-subvendor-id=0x1043"
+    },
+    {
+      "id": "cpu",
+      "before": "-cpu host,migratable=off,hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-vpindex=on,hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-reset=on,hv-frequencies=on,hv-tlbflush=on,hv-ipi=on,hv-time=on",
+      "after": "-cpu host,migratable=off,hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-vpindex=on,hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-reset=on,hv-frequencies=on,hv-tlbflush=on,hv-ipi=on,hv-time=on,hypervisor=off"
+    }
+  ],
+  "notes": [
+    "warn plugin.warning: 已开启 cpu.hide_hypervisor（hypervisor=off），但计划中仍带有 Hyper-V 选项（如 hv-relaxed）；请勿半隐藏，建议设 cpu.mode = \"hidden\" 或在 vm.toml 中设 [hyperv] enable = \"off\"",
+    "warn plugin.warning: 品牌一致性提醒：SMBIOS 厂商为 LENOVO，通常对应 PCI SubVendor 0x17aa，当前为 0x1043"
+  ]
+}

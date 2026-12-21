@@ -1,0 +1,34 @@
+schema = 2
+name = "win11-legion"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "8G"
+
+[[disk]]
+id = "disk0"
+path = "/var/lib/kiln/images/win11.qcow2"
+boot = 1
+
+[[disk]]
+id = "cd0"
+path = "/var/lib/kiln/images/drivers.iso"
+media = "cdrom"
+
+[[network]]
+id = "net0"
+mode = "user"
+mac = "50:7b:9d:11:22:33"
+
+[identity]
+seed = "1111111111111111111111111111111111111111111111111111111111111111"
+
+[[plugin]]
+name = "hardware-profile"
+config = { preset = "lenovo-legion", engine = "qemu-next" }

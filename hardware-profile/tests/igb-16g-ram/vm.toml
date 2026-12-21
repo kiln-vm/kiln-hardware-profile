@@ -1,0 +1,35 @@
+schema = 2
+name = "win11-igb-16g"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "16G"
+
+[display]
+type = "none"
+
+[[disk]]
+id = "disk0"
+path = "/var/lib/kiln/images/win11-16g.qcow2"
+boot = 1
+
+[[network]]
+id = "net0"
+mode = "user"
+
+[identity]
+seed = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+preset = "lenovo-legion"
+engine = "qemu-next"
+[plugin.config.pci.nic]
+model = "igb"

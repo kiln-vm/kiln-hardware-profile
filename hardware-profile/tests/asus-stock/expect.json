@@ -1,0 +1,70 @@
+{
+  "args": [
+    {
+      "id": "hardware-profile:smbios-type0",
+      "after": "-smbios type=0,vendor=American Megatrends Inc.,version=2613,date=08/22/2024,release=5.27,vm=off"
+    },
+    {
+      "id": "smbios-type1",
+      "before": "-smbios type=1,serial=BAF8LNZEFN4Z",
+      "after": "-smbios type=1,manufacturer=ASUS,product=System Product Name,version=System Version,serial=R9N0CX485370JY,sku=SKU-ROG-Z790,family=ROG STRIX"
+    },
+    {
+      "id": "smbios-type2",
+      "before": "-smbios type=2,serial=5WFZCY2RNTU0",
+      "after": "-smbios type=2,manufacturer=ASUSTeK COMPUTER INC.,product=TUF GAMING Z790-PLUS WIFI,version=Rev 1.xx,serial=231096219137491,asset=NO Asset Tag,location=Chassis"
+    },
+    {
+      "id": "smbios-type3",
+      "before": "-smbios type=3,serial=BAF8LNZEFN4Z",
+      "after": "-smbios type=3,manufacturer=ASUS,version=System Version,serial=R9N0CX485370JY,asset=NO Asset Tag,sku=SKU-ROG-Z790"
+    },
+    {
+      "id": "hardware-profile:smbios-type4",
+      "after": "-smbios type=4,sock_pfx=LGA1700,manufacturer=Intel(R) Corporation,version=13th Gen Intel(R) Core(TM) i7-13700K,serial=Unknown,asset=Unknown,part=Unknown,max-speed=5400,current-speed=3200,processor-family=198"
+    },
+    {
+      "id": "hardware-profile:smbios-type11",
+      "after": "-smbios type=11,value=Default string,value=ASUSTeK"
+    },
+    {
+      "id": "hardware-profile:smbios-type17",
+      "after": "-smbios type=17,loc_pfx=DIMM 0,bank=P0 CHANNEL A,manufacturer=SK Hynix,part=HMCG66AEBUA081N,serial=4198CB47,speed=4800"
+    },
+    {
+      "id": "hardware-profile:ich9-disable-tco",
+      "after": "-global ICH9-LPC.enable_tco=off"
+    },
+    {
+      "id": "machine",
+      "before": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram",
+      "after": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram,x-oem-id=ALASKA,x-oem-table-id=A M I"
+    },
+    {
+      "id": "cpu",
+      "before": "-cpu host,migratable=off,invtsc=on,host-cache-info=on,l3-cache=off,hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-vpindex=on,hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-reset=on,hv-frequencies=on,hv-tlbflush=on,hv-ipi=on,hv-time=on,hv-avic=on",
+      "after": "-cpu host,migratable=off,invtsc=on,host-cache-info=on,l3-cache=off,kvm=off,hypervisor=off"
+    },
+    {
+      "id": "hardware-profile:nvme-subsys-disk0",
+      "after": "-device nvme-subsys,id=hardware-profile-subsys-disk0,nqn=nqn.2018-01.com.samsung:1PMZM6LBAQ0LND9H"
+    },
+    {
+      "id": "disk0",
+      "before": "-device nvme,id=disk0,drive=disk0-fmt,serial=1PMZM6LBAQ0LND9H,bus=kiln-rp1,bootindex=1",
+      "after": "-device nvme,id=disk0,serial=1PMZM6LBAQ0LND9H,bus=kiln-rp1,model=SAMSUNG MZVL2512HCJQ-00B00,firmware-version=GXA7601Q,ioeventfd=on,use-intel-id=on,subsys=hardware-profile-subsys-disk0"
+    },
+    {
+      "id": "hardware-profile:nvme-ns-disk0",
+      "after": "-device nvme-ns,id=hardware-profile-ns-disk0,bus=disk0,nsid=1,drive=disk0-fmt,bootindex=1"
+    },
+    {
+      "id": "net0",
+      "before": "-device e1000e,id=net0,netdev=net0,mac=1e:7d:2d:da:ae:39,bus=kiln-rp2",
+      "after": "-device e1000e,id=net0,netdev=net0,bus=kiln-rp2,mac=04:d4:c4:5a:38:5f"
+    }
+  ],
+  "notes": [
+    "warn plugin.warning: 当前 engine = \"stock\"，已跳过仅 qemu-next 支持的扩展参数：smbios.chassis.chassis_type (chassis-type)、acpi.oem_creator_id (x-oem-creator-id)、acpi.hide_fwcfg (x-fwcfg-acpi=off)、pci.subvendor_id (x-pci-subvendor-id)、pci.subdevice_id (x-pci-subdevice-id)、pci.root_port (x-id-vendor/device)、pci.xhci (x-id-*)、pci.nic (x-id-subvendor/subdevice)、disks.nvme PCI ID (x-id-*)"
+  ]
+}

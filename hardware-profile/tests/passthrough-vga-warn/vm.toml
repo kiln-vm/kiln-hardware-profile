@@ -1,0 +1,37 @@
+schema = 2
+name = "win11-gpu-vga-warn"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "8G"
+
+[display]
+type = "vnc"
+
+[[disk]]
+id = "disk0"
+path = "/var/lib/kiln/images/win11.qcow2"
+boot = 1
+
+[[pci]]
+address = "0000:01:00.0"
+
+[[pci]]
+address = "0000:01:00.1"
+
+[identity]
+seed = "8888888888888888888888888888888888888888888888888888888888888888"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+preset = "lenovo-legion"
+engine = "qemu-next"
+[plugin.config.cpu]
+mode = "keep"

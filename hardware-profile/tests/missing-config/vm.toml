@@ -1,0 +1,17 @@
+schema = 2
+name = "win11-missing-cfg"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 1
+
+[memory]
+size = "1G"
+
+[identity]
+seed = "5555555555555555555555555555555555555555555555555555555555555555"
+
+[[plugin]]
+name = "hardware-profile"

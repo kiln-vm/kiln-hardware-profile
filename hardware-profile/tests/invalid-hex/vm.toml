@@ -1,0 +1,20 @@
+schema = 2
+name = "win11-bad-hex"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 1
+
+[memory]
+size = "1G"
+
+[identity]
+seed = "6666666666666666666666666666666666666666666666666666666666666666"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+[plugin.config.pci]
+subvendor_id = "0x0000"

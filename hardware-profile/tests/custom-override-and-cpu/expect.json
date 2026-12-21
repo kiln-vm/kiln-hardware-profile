@@ -1,0 +1,41 @@
+{
+  "args": [
+    {
+      "id": "hardware-profile:smbios-type0",
+      "after": "-smbios type=0,vendor=American Megatrends International,, LLC.,version=1.K0,release=5.27,vm=off"
+    },
+    {
+      "id": "smbios-type1",
+      "before": "-smbios type=1,serial=8WQTHX2FN49H",
+      "after": "-smbios type=1,serial=8WQTHX2FN49H,manufacturer=Micro-Star International Co.,, Ltd.,product=MS-7D75"
+    },
+    {
+      "id": "smbios-type3",
+      "before": "-smbios type=3,serial=8WQTHX2FN49H",
+      "after": "-smbios type=3,serial=8WQTHX2FN49H,manufacturer=Micro-Star International Co.,, Ltd.,chassis-type=3"
+    },
+    {
+      "id": "machine",
+      "before": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram",
+      "after": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram,x-oem-id=ALASKA,x-oem-table-id=A M I,x-oem-creator-id=AMI,x-fwcfg-acpi=off,x-pci-subvendor-id=0x1462,x-pci-subdevice-id=0x7d75"
+    },
+    {
+      "id": "cpu",
+      "before": "-cpu host,migratable=off,hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-vpindex=on,hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-reset=on,hv-frequencies=on,hv-tlbflush=on,hv-ipi=on,hv-time=on",
+      "after": "-cpu host,migratable=off,kvm=off,hypervisor=off"
+    },
+    {
+      "id": "hardware-profile:nvme-subsys-disk0",
+      "after": "-device nvme-subsys,id=hardware-profile-subsys-disk0,nqn=nqn.2018-01.com.samsung:UJHH5WKQ8R9TJZGH"
+    },
+    {
+      "id": "disk0",
+      "before": "-device nvme,id=disk0,drive=disk0-fmt,serial=UJHH5WKQ8R9TJZGH,bus=kiln-rp1,bootindex=1",
+      "after": "-device nvme,id=disk0,serial=UJHH5WKQ8R9TJZGH,bus=kiln-rp1,model=Samsung SSD 990 PRO 1TB,firmware-version=4B2QJXD7,x-id-vendor=0x144d,x-id-device=0xa80c,subsys=hardware-profile-subsys-disk0"
+    },
+    {
+      "id": "hardware-profile:nvme-ns-disk0",
+      "after": "-device nvme-ns,id=hardware-profile-ns-disk0,bus=disk0,nsid=1,drive=disk0-fmt,bootindex=1"
+    }
+  ]
+}

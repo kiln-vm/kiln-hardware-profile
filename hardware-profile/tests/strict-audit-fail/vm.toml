@@ -1,0 +1,23 @@
+schema = 2
+name = "win11-strict-fail"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+
+[memory]
+size = "4G"
+
+[identity]
+seed = "4444444444444444444444444444444444444444444444444444444444444444"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+[plugin.config.smbios.system]
+manufacturer = "QEMU Standard"
+[plugin.config.audit]
+enabled = true
+strict = true
