@@ -4,13 +4,14 @@
 
 ---
 
-## 1. 当前基线（v1.2.0）
+## 1. 当前基线（v1.2.1）
 
-已配套 **Kiln `v0.9.2` + `kiln-qemu`（补丁 `0001`–`0004`）+ `kiln-ovmf v1.1.0`** 完成全链路闭环（10/10 回归夹具通过）：
+已配套 **Kiln `v0.9.3` + `kiln-qemu`（补丁 `0001`–`0004`）+ `kiln-ovmf v1.1.0`** 完成全链路闭环（10/10 回归夹具通过）：
 
 - **`v1.0.0`**：SMBIOS Type 0/1/2/3/4/11/17、ACPI 表头与 5 套品牌同步电池 SSDT、PCI/NVMe/SATA/网卡标识与真实 OUI MAC、CPU 标志控制与单机自洽审计。
 - **`v1.1.0`**：补齐 PCIe Root Port 桥设备 SSVID 覆写（清除 `0x1B36`）、SMBIOS Type 17 `form_factor`（`SODIMM`/`DIMM`）与 `mem_type`（`DDR5`）、以及关闭 `WAET` 表（`x-acpi-waet=off`）。
 - **`v1.2.0`**：自动输出标准 QEMU `-fw_cfg`（`opt/org.kiln/*`），配合 `kiln-ovmf` 动态同步 UEFI `FirmwareVendor` / `FirmwareRevision` 以及 `WSMT` / `BGRT` / `TPM2` 表头，切换任意 OEM 预设无需重编固件。
+- **`v1.2.1`**：整理项目文档体系，对齐 `kiln-qemu` / `kiln-ovmf` 链路说明与版本基线。
 
 ---
 
