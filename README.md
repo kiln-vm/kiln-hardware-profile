@@ -1,6 +1,6 @@
 # kiln-hardware-profile
 
-Kiln Plan v2 的 `hardware-profile` 硬件身份插件：以 **100% 确定性** 为虚拟机注入自洽的整机 OEM 硬件身份（SMBIOS、ACPI、`-fw_cfg` 动态固件标识、PCI/NVMe/SATA/网卡设备 ID、真实厂商 OUI MAC 与 CPU 标志控制），配合 [kiln-qemu](https://github.com/Renolis-Lyle/kiln-qemu) 与 [kiln-ovmf](https://github.com/Renolis-Lyle/kiln-ovmf) 使用（也兼容原版 QEMU）。取消或跳过插件即恢复 Kiln 默认参数，零残留。
+Kiln Plan v2 的 `hardware-profile` 硬件身份插件：以 **100% 确定性** 为虚拟机注入自洽的整机 OEM 硬件身份（SMBIOS、ACPI、`-fw_cfg` 动态固件标识、PCI/NVMe/SATA/网卡设备 ID、真实厂商 OUI MAC 与 CPU 标志控制），配合 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 与 [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 使用（也兼容原版 QEMU）。取消或跳过插件即恢复 Kiln 默认参数，零残留。
 
 ## 快速启用
 
