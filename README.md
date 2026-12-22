@@ -1,10 +1,83 @@
 # kiln-hardware-profile
 
-Kiln Plan v2 的 `hardware-profile` 硬件身份插件：以 **100% 确定性** 为虚拟机注入自洽的整机 OEM 硬件身份（SMBIOS、ACPI、`-fw_cfg` 动态固件标识、PCI/NVMe/SATA/网卡设备 ID、真实厂商 OUI MAC 与 CPU 标志控制），配合 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 与 [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 使用（也兼容原版 QEMU）。取消或跳过插件即恢复 Kiln 默认参数，零残留。
+English | [简体中文](README.zh-CN.md)
 
-## 快速启用
+**`hardware-profile`** is a deterministic [Kiln](https://github.com/kiln-vm/kiln) Plan v2 plugin that synthesizes a coherent OEM hardware identity across SMBIOS, ACPI, dynamic OVMF firmware (`-fw_cfg`), PCI/PCIe/NVMe/SATA/NIC identifiers, vendor OUI MAC addresses, and CPU flags. Designed to pair with [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) and [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) while remaining compatible with stock QEMU.
 
-在虚拟机配置 `vm.toml` 中添加：
+Removing or skipping the plugin (`--skip-plugin hardware-profile`) immediately restores Kiln's default plan with zero residual state.
+
+> **Latest Release:** `v1.2.1` · **Requires:** Kiln Plan v2 (`v0.9.0+`; native `igb` requires `v0.9.2+`) · **Runtime:** Pure Python 3 stdlib (zero external dependencies)
+
+---
+
+## Architecture
+
+![kiln-hardware-profile Architecture](assets/architecture.svg)
+
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A["kilnd invokes plugin<br/>(NetNS Isolated Sandbox)"] --> B["Resolve Preset &amp;<br/>Deterministic Seed"]
+    B --> C["Synthesize 6 Hardware Layers<br/>SMBIOS / ACPI / fw_cfg / PCI / Disk / CPU"]
+    C --> D{"engine mode"}
+    D -- "qemu-next" --> E["Emit full kiln-qemu<br/>0002-0004 extensions"]
+    D -- "stock" --> F["Emit stock QEMU args &amp;<br/>warn skipped extensions"]
+    E --> G["Built-in Coherence Auditor"]
+    F --> G
+    G -- "strict=true &amp; hard error" --> X["Exit Non-Zero<br/>Block VM Start"]
+    G -- "OK / Warnings" --> H["Return Plan v2 JSON<br/>to kilnd Whitelist Check"]
+```
+
+### Key Features
+
+1. **Coherent SMBIOS & Memory Profile (Type 0/1/2/3/4/11/17)**: Generates matching vendor, product, board, chassis (`chassis-type`), processor, OEM strings, and DDR5 memory module part numbers scaled to the VM's `-m` RAM size (`SODIMM` for laptop presets, `DIMM` for desktop presets).
+2. **ACPI Alignment & Dynamic `kiln-ovmf` Sync**: Aligns motherboard ACPI headers, hides `QEMU0002` and `WAET`, disables `ICH9-LPC` TCO, and emits standard QEMU `-fw_cfg name=opt/org.kiln/...,string=...` keys consumed by [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) to synchronize `EFI_SYSTEM_TABLE->FirmwareVendor`, `FirmwareRevision`, and `WSMT` / `BGRT` / `TPM2` headers dynamically.
+3. **Full Bus PCI/NVMe/SATA/NIC Identity**: Sets Q35 global subvendor/subdevice IDs, PCIe Root Port Type-1 bridge SSVID (clearing default `0x1B36`), host-matched xHCI controller IDs, realistic NVMe model/firmware/`SubNQN`/PCI IDs, SATA/CD-ROM descriptors, and NIC SubVendor IDs.
+4. **NIC Models & Authentic Vendor OUI MACs**: Works with Kiln `v0.9.2+` native `[[network]] model = "igb"` as well as plugin-side `pci.nic.model = "e1000e" | "igb"`. Automatically replaces locally-administered (`0x02`) or virtualized MAC prefixes with deterministic real-vendor OUI MACs while preserving explicit valid vendor MACs from `vm.toml`.
+5. **Header-Synced ACPI Battery Tables**: Ships precompiled battery SSDT `.aml` assets byte-aligned with each preset's OEM/Table/Creator IDs (including all four Lenovo `LPCN52WW` / `LPCN56WW` / `LPCN59WW` / `LPCN61WW` BIOS revisions). Enabled automatically on laptop presets and opt-in on desktop presets.
+6. **CPU Flag Policy & Single-VM Coherence Audit**: Defaults to `cpu.mode = "hidden"` under presets (strips `hv-*`, sets `kvm=off,hypervisor=off`, preserves `invtsc=on`) and validates the final plan for virtual markers, `0x1AF4`/`0x1B36` leaks, brand/SubVendor mismatches, half-hidden CPU flags, and passthrough/virtual GPU conflicts.
+
+---
+
+## Built-in OEM Presets
+
+| Preset | Form Factor | Platform Identity | Default Battery SSDT |
+| :--- | :--- | :--- | :--- |
+| `lenovo-legion` | Laptop (`chassis-type=10`, `SODIMM`) | Lenovo Legion Pro 7 (`LENOVO` / `LPCN*WW` / `0x17AA`) | Auto-attached |
+| `asus-rog` | Desktop (`chassis-type=3`, `DIMM`) | ASUS ROG (`ALASKA` / `A M I` / `0x1043`) | Opt-in (`auto_battery = true`) |
+| `msi-mpg` | Desktop (`chassis-type=3`, `DIMM`) | MSI MPG (`ALASKA` / `A M I` / `0x1462`) | Opt-in (`auto_battery = true`) |
+| `gigabyte-aorus` | Desktop (`chassis-type=3`, `DIMM`) | Gigabyte AORUS (`ALASKA` / `A M I` / `0x1458`) | Opt-in (`auto_battery = true`) |
+| `dell-xps` | Laptop (`chassis-type=10`, `SODIMM`) | Dell XPS (`DELL` / `0x1028`) | Auto-attached |
+| `auto` | Seed-selected | Deterministically picks one preset from `seed` / `uuid` | Follows chosen preset |
+| `custom` | User-defined | Applies only explicitly configured sections | Opt-in |
+
+---
+
+## Quick Start
+
+### 1. Test & Install
+
+Kiln requires the installed plugin directory name to match `name = "hardware-profile"` in `plugin.toml`, so the plugin payload lives in the `hardware-profile/` subdirectory:
+
+```bash
+# Run all 10 fixture tests inside Kiln's sandbox
+kiln plugin test hardware-profile
+
+# Install to /usr/lib/kiln/plugins/hardware-profile
+sudo kiln plugin install hardware-profile
+```
+
+Or download a packaged release directly from [Releases](https://github.com/kiln-vm/kiln-hardware-profile/releases):
+
+```bash
+tar -xzf kiln-hardware-profile-v1.2.1.tar.gz
+sudo kiln plugin install ./hardware-profile
+```
+
+### 2. Enable in `vm.toml`
 
 ```toml
 [[plugin]]
@@ -12,37 +85,45 @@ name = "hardware-profile"
 config = { preset = "lenovo-legion", engine = "qemu-next" }
 ```
 
-## 默认行为（预设模式）
-
-1. **SMBIOS 与内存形态对齐**：生成自洽的 SMBIOS Type 0/1/2/3（含 `chassis-type`）/4/11/17，按 `-m` 实际内存容量匹配 8G/16G/32G DDR5 料号，并自动设置笔记本 `SODIMM` / 台式机 `DIMM` 与 `DDR5` 类型。
-2. **ACPI 与动态 OVMF 固件同步**：对齐主板 ACPI 表头、隐藏 `QEMU0002` 与 `WAET`、关闭 `ICH9-LPC` TCO，并通过标准 QEMU `-fw_cfg`（`opt/org.kiln/*`）动态向通用 `kiln-ovmf` 同步 UEFI `FirmwareVendor` / `FirmwareRevision` 及 `WSMT` / `BGRT` / `TPM2` 表头。
-3. **全总线设备标识**：覆写 Q35 全局子厂商 ID、全部 PCIe Root Port（含 Type 1 桥 SSVID）、xHCI、NVMe（真实型号/固件/`SubNQN`/PCI ID）、SATA/光驱型号及网卡 SubVendor。
-4. **网卡与真实 OUI MAC**：支持 Kiln `v0.9.2+` 原生 `[[network]] model = "igb"` 与插件侧 `pci.nic.model = "e1000e" | "igb"`；若 MAC 带有 `0x02` 本地管理位或虚拟化 OUI，自动替换为匹配当前品牌的真实厂商 OUI MAC；`vm.toml` 已填合法厂商 MAC 则原样保留。
-5. **按品牌与 BIOS 版本同步的 ACPI 电池表**：内置 5 套预设（含联想 `LPCN52WW/56WW/59WW/61WW` 全部 4 个版本）表头逐字节对齐的电池 SSDT；笔记本预设默认自动挂载，台式机预设默认不挂（需要时设 `acpi = { auto_battery = true }`）。
-6. **CPU 隐藏与单机自洽体检**：预设默认 `cpu.mode = "hidden"`（移除 `hv-*` 并加 `kvm=off,hypervisor=off`，保留 `invtsc=on`）；内置单机一致性检查（虚拟化字样、`0x1af4`/`0x1b36` 残留、品牌与 SubVendor 错位、CPU 半隐藏、直通显卡与虚拟显卡冲突提醒）。
-
-## 配置项参考
-
-| 字段 | 说明 | 默认值 |
-| :--- | :--- | :--- |
-| `preset` | `lenovo-legion`、`asus-rog`、`msi-mpg`、`gigabyte-aorus`、`dell-xps`、`auto`、`custom` | 有显式分节时为 `custom` |
-| `engine` | `"qemu-next"`（启用 `kiln-qemu` 补丁 `0002`–`0004` 全部扩展参数）或 `"stock"`（仅输出原版 QEMU 支持的参数并提示跳过项） | `"qemu-next"` |
-| `seed` | 预设派生种子；省略时取 `plan.identity.uuid` | `plan.identity.uuid` |
-| `preserve_kiln_serials` | 预设模式下是否保留 Kiln 原生生成的序列号 | `false` |
-| `smbios` | 可覆盖 `bios`、`system`、`board`、`chassis`（含 `chassis_type`）、`cpu`、`oem_strings`、`memory`（含 `form_factor`、`mem_type`） | 按预设生成 |
-| `acpi` | `oem_id`、`oem_table_id`、`oem_creator_id`、`oem_revision`、`hide_fwcfg`、`hide_waet`、`disable_tco`、`auto_battery`、`fw_cfg`（默认 `true`）、`tables`（`assets/` 下 `.aml` 文件名） | 按预设生成 |
-| `pci` | `subvendor_id`、`subdevice_id`、`root_port`、`xhci`、`nic`（`model`、`subvendor_id`、`subdevice_id`、`rewrite_mac`） | 按预设与宿主机 CPU 厂商生成 |
-| `disks` | `nvme`（型号/固件/`SubNQN`/`x-id-*`/`ioeventfd`）、`sata`、`cdrom`、`by_id.<磁盘ID>` | 按预设生成 |
-| `cpu` | `mode = "hidden" \| "keep"`，或精细控制 `hide_kvm`、`hide_hypervisor`、`strip_hyperv` | 预设默认 `"hidden"`；`custom` 不改动 |
-| `audit` | `enabled`（单机体检）、`strict`（发现硬错误时阻止启动） | `{ enabled = true, strict = false }` |
-
-## 测试与安装
-
-> Kiln 要求插件目录名与 `plugin.toml` 中的 `name` 一致，因此插件本体位于 `hardware-profile/` 子目录。
+Preview the exact resulting QEMU command before booting:
 
 ```bash
-kiln plugin test hardware-profile
-sudo kiln plugin install hardware-profile
+kiln plan win11
 ```
 
-硬件级扩展条件与后续演进方向见 [ROADMAP.md](ROADMAP.md)。
+---
+
+## Configuration Reference
+
+| Key | Description | Default |
+| :--- | :--- | :--- |
+| `preset` | `lenovo-legion`, `asus-rog`, `msi-mpg`, `gigabyte-aorus`, `dell-xps`, `auto`, `custom` | `"custom"` when explicit sections exist |
+| `engine` | `"qemu-next"` (emits all [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) `0002`–`0004` extensions) or `"stock"` (emits only upstream QEMU args and warns on skipped fields) | `"qemu-next"` |
+| `seed` | Deterministic derivation seed | `plan.identity.uuid` |
+| `preserve_kiln_serials` | Keep Kiln's native generated serial numbers in preset mode | `false` |
+| `smbios` | Override `bios`, `system`, `board`, `chassis` (`chassis_type`), `cpu`, `oem_strings`, `memory` (`form_factor`, `mem_type`) | Preset-generated |
+| `acpi` | `oem_id`, `oem_table_id`, `oem_creator_id`, `oem_revision`, `hide_fwcfg`, `hide_waet`, `disable_tco`, `auto_battery`, `fw_cfg` (default `true`), `tables` (`.aml` files in `assets/`) | Preset-generated |
+| `pci` | `subvendor_id`, `subdevice_id`, `root_port`, `xhci`, `nic` (`model`, `subvendor_id`, `subdevice_id`, `rewrite_mac`) | Preset & host CPU vendor |
+| `disks` | `nvme` (model/firmware/`SubNQN`/`x-id-*`/`ioeventfd`), `sata`, `cdrom`, `by_id.<disk_id>` | Preset-generated |
+| `cpu` | `mode = "hidden" \| "keep"`, or granular `hide_kvm`, `hide_hypervisor`, `strip_hyperv` | `"hidden"` in presets; unchanged in `custom` |
+| `audit` | `enabled` (coherence check), `strict` (block VM start on hard errors) | `{ enabled = true, strict = false }` |
+
+---
+
+## Repository Structure
+
+```text
+kiln-hardware-profile/
+├── assets/
+│   └── architecture.svg             # Functional architecture diagram
+├── hardware-profile/                # Installable Kiln Plan v2 plugin payload
+│   ├── plugin.toml                  # Plugin manifest (v1.2.1, plan_version = 2)
+│   ├── hardware-profile.py          # Single-file pure Python 3 implementation
+│   ├── assets/                      # Precompiled OEM-synced battery .aml tables
+│   └── tests/                       # 10 regression fixture cases (vm.toml + expect.json)
+├── README.md                        # English documentation (default)
+├── README.zh-CN.md                  # Simplified Chinese documentation
+└── ROADMAP.md                       # Baseline, hardware alternatives & future phases
+```
+
+See [ROADMAP.md](ROADMAP.md) for hardware-level passthrough considerations and planned phases.

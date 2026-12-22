@@ -1,6 +1,6 @@
 # hardware-profile 演进规划
 
-本文档记录 `hardware-profile` 插件的当前版本基线、硬件级替代条件以及后续规划。具体配置用法与默认行为见 [README.md](README.md)。
+本文档记录 `hardware-profile` 插件的当前版本基线、硬件级替代条件以及后续规划。具体配置用法与默认行为见 [README.zh-CN.md](README.zh-CN.md)（[English](README.md)）。
 
 ---
 
