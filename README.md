@@ -127,3 +127,9 @@ kiln-hardware-profile/
 ```
 
 See [ROADMAP.md](ROADMAP.md) for hardware-level passthrough considerations and planned phases.
+
+---
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).

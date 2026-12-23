@@ -127,3 +127,9 @@ kiln-hardware-profile/
 ```
 
 硬件级扩展条件与后续规划见 [ROADMAP.md](ROADMAP.md)。
+
+---
+
+## 许可证
+
+本项目采用 [Apache License 2.0](LICENSE) 许可证。
