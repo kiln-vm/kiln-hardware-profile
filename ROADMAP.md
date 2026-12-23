@@ -35,7 +35,7 @@
 
 | 阶段 | 模块 | 核心内容 |
 | :--- | :--- | :--- |
-| **Phase 1（已完成）** | 计划插件与动态固件联动 | `hardware-profile v1.2.0`、5 套品牌电池表、`-fw_cfg` 动态同步 `kiln-ovmf`、10 组回归测试 |
+| **Phase 1（已完成）** | 计划插件与动态固件联动 | `hardware-profile v1.2.1`、5 套品牌电池表、`-fw_cfg` 动态同步 `kiln-ovmf`、10 组回归测试 |
 | **Phase 2** | 预设库数据化 | 将 `hardware-profile.py` 内的 OEM / CPU / 内存 / NVMe 模板抽为同目录 `presets.json`，便于维护和供 CLI 复用 |
 | **Phase 3** | 宿主机硬件对齐（`host-clone`） | 若 `kiln-hostinfo` 后续暴露宿主机只读 `/sys/class/dmi/id`，补充 `host-clone` 预设直接读取宿主机主板与 BIOS 信息 |
 | **Phase 4** | CLI 状态重置与档案管理 | 结合 `kilnd` 关机态状态重置接口，支持通过 CLI 重建独立 `tpm/` 与 `nvram.fd`、刷新 `[identity] seed` 与 `[[network]] mac`，以及跨虚拟机查重 |
