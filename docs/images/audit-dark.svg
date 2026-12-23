@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 590" width="1280" height="590" role="img" aria-label="hardware-profile coherence audit">
+<title>hardware-profile coherence audit</title>
+<defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace; }
+    .t-text { fill: #f0f6fc; }
+    .t-muted { fill: #9198a1; }
+    .t-subtle { fill: #6e7681; }
+    
+  </style>
+<linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#151b23"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#3d444d"/></pattern><marker id="arrow-base" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#9198a1"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="590" rx="16" fill="url(#bg-grad)" stroke="none" stroke-width="1"/>
+<rect x="0.5" y="0.5" width="1279" height="589" rx="16" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="40" y="48" class="sans t-text" font-size="20" font-weight="700" text-anchor="start" xml:space="preserve">Coherence audit</text><text x="40" y="70" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">Runs on the final plan after every layer is written (audit.enabled = true by default)</text>
+<rect x="32" y="94" width="600" height="410" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="32" y="92" width="600" height="410" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="32" y="92" width="600" height="410" rx="12" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="32.5" y="92.5" width="599" height="409" rx="12" fill="none" stroke="#ff7b72" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="52" y="122" class="sans" fill="#ff7b72" font-size="11" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">HARD ISSUES</text>
+<text x="52" y="144" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">warnings by default · exit 1 when audit.strict = true</text>
+<circle cx="58" cy="176" r="3.5" fill="#ff7b72"/>
+<text x="72" y="180" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">SMBIOS strings</text>
+<text x="72" y="199" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">vendor manufacturer product version sku family part serial</text>
+<circle cx="58" cy="223" r="3.5" fill="#ff7b72"/>
+<text x="72" y="227" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">ACPI OEM IDs</text>
+<text x="72" y="246" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">-machine x-oem-id · x-oem-table-id · x-oem-creator-id</text>
+<circle cx="58" cy="270" r="3.5" fill="#ff7b72"/>
+<text x="72" y="274" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">Firmware keys</text>
+<text x="72" y="293" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">-fw_cfg opt/org.kiln/* string values</text>
+<circle cx="58" cy="317" r="3.5" fill="#ff7b72"/>
+<text x="72" y="321" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">Storage</text>
+<text x="72" y="340" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">nvme · nvme-subsys · ide-hd · ide-cd  model serial nqn</text>
+<circle cx="58" cy="364" r="3.5" fill="#ff7b72"/>
+<text x="72" y="368" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">PCI vendor IDs</text>
+<text x="72" y="387" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">0x1af4 0x1b36 0x1234 in x-pci-subvendor-id, x-id-vendor, x-id-subvendor</text>
+<text x="52" y="434" class="sans t-muted" font-size="12" font-weight="600" text-anchor="start" xml:space="preserve">string markers (case-insensitive substring match)</text>
+<rect x="52" y="450" width="45.62" height="22.5" rx="11.25" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.16"/><rect x="52.5" y="450.5" width="44.62" height="21.5" rx="11.25" fill="none" stroke="#ff7b72" stroke-width="1" stroke-opacity="0.55"/><text x="74.81" y="464.925" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ff7b72">QEMU</text>
+<rect x="103.62" y="450" width="52.025" height="22.5" rx="11.25" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.16"/><rect x="104.12" y="450.5" width="51.025" height="21.5" rx="11.25" fill="none" stroke="#ff7b72" stroke-width="1" stroke-opacity="0.55"/><text x="129.632" y="464.925" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ff7b72">BOCHS</text>
+<rect x="161.645" y="450" width="45.62" height="22.5" rx="11.25" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.16"/><rect x="162.145" y="450.5" width="44.62" height="21.5" rx="11.25" fill="none" stroke="#ff7b72" stroke-width="1" stroke-opacity="0.55"/><text x="184.455" y="464.925" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ff7b72">BXPC</text>
+<rect x="213.265" y="450" width="64.835" height="22.5" rx="11.25" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.16"/><rect x="213.765" y="450.5" width="63.835" height="21.5" rx="11.25" fill="none" stroke="#ff7b72" stroke-width="1" stroke-opacity="0.55"/><text x="245.683" y="464.925" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ff7b72">SEABIOS</text>
+<rect x="284.1" y="450" width="64.835" height="22.5" rx="11.25" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.16"/><rect x="284.6" y="450.5" width="63.835" height="21.5" rx="11.25" fill="none" stroke="#ff7b72" stroke-width="1" stroke-opacity="0.55"/><text x="316.518" y="464.925" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ff7b72">RED HAT</text>
+<rect x="354.935" y="450" width="58.43" height="22.5" rx="11.25" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.16"/><rect x="355.435" y="450.5" width="57.43" height="21.5" rx="11.25" fill="none" stroke="#ff7b72" stroke-width="1" stroke-opacity="0.55"/><text x="384.15" y="464.925" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ff7b72">REDHAT</text>
+<rect x="419.365" y="450" width="58.43" height="22.5" rx="11.25" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.16"/><rect x="419.865" y="450.5" width="57.43" height="21.5" rx="11.25" fill="none" stroke="#ff7b72" stroke-width="1" stroke-opacity="0.55"/><text x="448.58" y="464.925" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ff7b72">VIRTIO</text>
+<rect x="483.795" y="450" width="45.62" height="22.5" rx="11.25" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.16"/><rect x="484.295" y="450.5" width="44.62" height="21.5" rx="11.25" fill="none" stroke="#ff7b72" stroke-width="1" stroke-opacity="0.55"/><text x="506.605" y="464.925" class="mono" font-size="10.5" font-weight="600" text-anchor="middle" fill="#ff7b72">OVMF</text>
+<rect x="648" y="94" width="600" height="410" rx="12" fill="#000000" stroke="none" stroke-width="1" fill-opacity="0.35"/><rect x="648" y="92" width="600" height="410" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="648" y="92" width="600" height="410" rx="12" fill="#d29922" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="648.5" y="92.5" width="599" height="409" rx="12" fill="none" stroke="#d29922" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="668" y="122" class="sans" fill="#d29922" font-size="11" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">WARNINGS</text>
+<text x="668" y="144" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">shown as notes in kiln plan · never block a start</text>
+<circle cx="674" cy="176" r="3.5" fill="#d29922"/>
+<text x="688" y="180" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">Brand vs PCI SubVendor</text>
+<text x="688" y="199" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">Type 1 manufacturer LENOVO → 0x17aa, ASUS → 0x1043, …</text>
+<circle cx="674" cy="223" r="3.5" fill="#d29922"/>
+<text x="688" y="227" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">Partial CPU flags</text>
+<text x="688" y="246" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">hv-* removed without kvm=off + hypervisor=off, or the reverse</text>
+<circle cx="674" cy="270" r="3.5" fill="#d29922"/>
+<text x="688" y="274" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">NIC MAC</text>
+<text x="688" y="293" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">locally administered bit, or OUI 52:54:00 00:0c:29 00:50:56 08:00:27 00:15:5d</text>
+<circle cx="674" cy="317" r="3.5" fill="#d29922"/>
+<text x="688" y="321" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">Passthrough + virtual VGA</text>
+<text x="688" y="340" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">vfio-pci next to kiln-vga / VGA / virtio-vga / bochs-display</text>
+<circle cx="674" cy="364" r="3.5" fill="#d29922"/>
+<text x="688" y="368" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">engine = &quot;stock&quot;</text>
+<text x="688" y="387" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">lists every qemu-next option it skipped</text>
+<circle cx="674" cy="411" r="3.5" fill="#d29922"/>
+<text x="688" y="415" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">Host TSC</text>
+<text x="688" y="434" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">hv-* removed but invtsc=on cannot be set on this host</text>
+<rect x="32" y="522" width="274" height="50" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="32.5" y="522.5" width="273" height="49" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="48" y="544" class="mono t-text" font-size="13" font-weight="700" text-anchor="start" xml:space="preserve">audit.enabled</text>
+<text x="48" y="562" class="sans t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">default true</text>
+<path d="M312,547 L340,547" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-base)"/>
+<rect x="346" y="522" width="274" height="50" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="346.5" y="522.5" width="273" height="49" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="362" y="544" class="mono t-text" font-size="13" font-weight="700" text-anchor="start" xml:space="preserve">hard issue?</text>
+<text x="362" y="562" class="sans t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">no → warnings only</text>
+<path d="M626,547 L654,547" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-base)"/>
+<rect x="660" y="522" width="274" height="50" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="660.5" y="522.5" width="273" height="49" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="676" y="544" class="mono t-text" font-size="13" font-weight="700" text-anchor="start" xml:space="preserve">audit.strict</text>
+<text x="676" y="562" class="sans t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">default false</text>
+<path d="M940,547 L968,547" fill="none" stroke="#9198a1" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow-base)"/>
+<rect x="974" y="522" width="274" height="50" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="974" y="522" width="274" height="50" rx="12" fill="#ff7b72" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="974.5" y="522.5" width="273" height="49" rx="12" fill="none" stroke="#ff7b72" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="990" y="544" class="mono t-text" font-size="13" font-weight="700" text-anchor="start" xml:space="preserve">exit 1</text>
+<text x="990" y="562" class="sans t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">VM does not start</text>
+</svg>

@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 744" width="1280" height="744" role="img" aria-label="hardware-profile presets">
+<title>hardware-profile presets</title>
+<defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace; }
+    .t-text { fill: #1f2328; }
+    .t-muted { fill: #59636e; }
+    .t-subtle { fill: #818b98; }
+    
+  </style>
+<linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f6f8fa"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#d1d9e0"/></pattern>
+</defs>
+<rect x="0" y="0" width="1280" height="744" rx="16" fill="url(#bg-grad)" stroke="none" stroke-width="1"/>
+<rect x="0.5" y="0.5" width="1279" height="743" rx="16" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<text x="40" y="48" class="sans t-text" font-size="20" font-weight="700" text-anchor="start" xml:space="preserve">Built-in presets</text><text x="40" y="70" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">Each preset is a catalogue of real board, BIOS, PCI and battery data; the seed picks one consistent combination</text>
+<rect x="32" y="98" width="232" height="474" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/><rect x="32" y="96" width="232" height="474" rx="12" fill="#f6f8fa" stroke="none" stroke-width="1"/><rect x="32.5" y="96.5" width="231" height="473" rx="12" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-opacity="0.85"/>
+<path d="M46.0,96 h204.0" stroke="#6d28d9" stroke-width="3.5" stroke-linecap="round"/>
+<text x="48" y="128" class="mono t-text" font-size="15" font-weight="700" text-anchor="start" xml:space="preserve">lenovo-legion</text>
+<text x="48" y="148" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">Lenovo Legion</text>
+<rect x="48" y="160" width="169.2" height="22" rx="11" fill="#6d28d9" stroke="none" stroke-width="1" fill-opacity="0.1"/><rect x="48.5" y="160.5" width="168.2" height="21" rx="11" fill="none" stroke="#6d28d9" stroke-width="1" stroke-opacity="0.55"/><text x="132.6" y="174.5" class="sans" font-size="10" font-weight="600" text-anchor="middle" fill="#6d28d9">Laptop · chassis 10 · SODIMM</text>
+<text x="48" y="208" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">SYSTEM / BOARD</text>
+<text x="48" y="226" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">Legion Pro 5 / Pro 7</text>
+<text x="48" y="242" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">Legion R9000P · Y9000P</text>
+<text x="48" y="272" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BIOS (TYPE 0)</text>
+<text x="48" y="290" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">LENOVO  LPCN52WW,</text>
+<text x="48" y="306" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">LPCN56WW, LPCN59WW, LPCN61WW</text>
+<text x="48" y="336" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">ACPI OEM · TABLE · CREATOR</text>
+<text x="48" y="354" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">LENOVO · LPCNxxWW · LPCN</text>
+<text x="48" y="384" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">PCI SUBSYSTEM</text>
+<text x="48" y="402" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">SubVendor 0x17aa</text>
+<text x="48" y="418" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">0x380d 0x3812 0x3820</text>
+<text x="48" y="448" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">NIC MAC OUIS</text>
+<text x="48" y="466" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">50:7b:9d  c8:5b:76</text>
+<text x="48" y="482" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">98:fa:9b  68:05:ca</text>
+<path d="M46.0,496 h204.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="48" y="512" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BATTERY SSDT</text>
+<rect x="203.6" y="500" width="44.4" height="22" rx="11" fill="#1a7f37" stroke="none" stroke-width="1" fill-opacity="0.1"/><rect x="204.1" y="500.5" width="43.4" height="21" rx="11" fill="none" stroke="#1a7f37" stroke-width="1" stroke-opacity="0.55"/><text x="225.8" y="514.5" class="mono" font-size="10" font-weight="600" text-anchor="middle" fill="#1a7f37">auto</text>
+<text x="48" y="532" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">L22C4PC0 · 80 Wh</text>
+<text x="48" y="548" class="mono t-muted" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">one SSDT per BIOS rev</text>
+<rect x="278" y="98" width="232" height="474" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/><rect x="278" y="96" width="232" height="474" rx="12" fill="#f6f8fa" stroke="none" stroke-width="1"/><rect x="278.5" y="96.5" width="231" height="473" rx="12" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-opacity="0.85"/>
+<path d="M292.0,96 h204.0" stroke="#6d28d9" stroke-width="3.5" stroke-linecap="round"/>
+<text x="294" y="128" class="mono t-text" font-size="15" font-weight="700" text-anchor="start" xml:space="preserve">asus-rog</text>
+<text x="294" y="148" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">ASUS ROG</text>
+<rect x="294" y="160" width="155.4" height="22" rx="11" fill="#eef1f4" stroke="none" stroke-width="1"/><rect x="294.5" y="160.5" width="154.4" height="21" rx="11" fill="none" stroke="#d1d9e0" stroke-width="1"/><text x="371.7" y="174.5" class="sans" font-size="10" font-weight="600" text-anchor="middle" fill="#59636e">Desktop · chassis 3 · DIMM</text>
+<text x="294" y="208" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">SYSTEM / BOARD</text>
+<text x="294" y="226" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">ROG STRIX B650E / X670E</text>
+<text x="294" y="242" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">/ Z790 · TUF GAMING</text>
+<text x="294" y="272" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BIOS (TYPE 0)</text>
+<text x="294" y="290" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">American Megatrends Inc.</text>
+<text x="294" y="306" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">2613 · 3057 · 3208</text>
+<text x="294" y="336" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">ACPI OEM · TABLE · CREATOR</text>
+<text x="294" y="354" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">ALASKA · A M I · AMI</text>
+<text x="294" y="384" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">PCI SUBSYSTEM</text>
+<text x="294" y="402" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">SubVendor 0x1043</text>
+<text x="294" y="418" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">0x8877 0x8882 0x8899</text>
+<text x="294" y="448" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">NIC MAC OUIS</text>
+<text x="294" y="466" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">3c:7c:3f  04:d4:c4</text>
+<text x="294" y="482" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">b0:6e:bf  68:05:ca</text>
+<path d="M292.0,496 h204.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="294" y="512" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BATTERY SSDT</text>
+<rect x="437.4" y="500" width="56.6" height="22" rx="11" fill="#eef1f4" stroke="none" stroke-width="1"/><rect x="437.9" y="500.5" width="55.6" height="21" rx="11" fill="none" stroke="#d1d9e0" stroke-width="1"/><text x="465.7" y="514.5" class="mono" font-size="10" font-weight="600" text-anchor="middle" fill="#59636e">opt-in</text>
+<text x="294" y="532" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">C41N2101 · 90 Wh</text>
+<text x="294" y="548" class="mono t-muted" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">battery-asus.aml</text>
+<rect x="524" y="98" width="232" height="474" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/><rect x="524" y="96" width="232" height="474" rx="12" fill="#f6f8fa" stroke="none" stroke-width="1"/><rect x="524.5" y="96.5" width="231" height="473" rx="12" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-opacity="0.85"/>
+<path d="M538.0,96 h204.0" stroke="#6d28d9" stroke-width="3.5" stroke-linecap="round"/>
+<text x="540" y="128" class="mono t-text" font-size="15" font-weight="700" text-anchor="start" xml:space="preserve">msi-mpg</text>
+<text x="540" y="148" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">MSI MAG / MPG</text>
+<rect x="540" y="160" width="155.4" height="22" rx="11" fill="#eef1f4" stroke="none" stroke-width="1"/><rect x="540.5" y="160.5" width="154.4" height="21" rx="11" fill="none" stroke="#d1d9e0" stroke-width="1"/><text x="617.7" y="174.5" class="sans" font-size="10" font-weight="600" text-anchor="middle" fill="#59636e">Desktop · chassis 3 · DIMM</text>
+<text x="540" y="208" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">SYSTEM / BOARD</text>
+<text x="540" y="226" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">MS-7D75 · MS-7D70</text>
+<text x="540" y="242" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">MS-7D91 (B650 / X670E / Z790)</text>
+<text x="540" y="272" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BIOS (TYPE 0)</text>
+<text x="540" y="290" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">American Megatrends Intl.</text>
+<text x="540" y="306" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">1.J0 · 1.K0 · 1.L0</text>
+<text x="540" y="336" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">ACPI OEM · TABLE · CREATOR</text>
+<text x="540" y="354" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">ALASKA · A M I · AMI</text>
+<text x="540" y="384" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">PCI SUBSYSTEM</text>
+<text x="540" y="402" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">SubVendor 0x1462</text>
+<text x="540" y="418" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">0x7d75 0x7d70 0x7d91</text>
+<text x="540" y="448" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">NIC MAC OUIS</text>
+<text x="540" y="466" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">00:e0:4c  68:05:ca</text>
+<text x="540" y="482" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">d8:cb:8a  00:1b:21</text>
+<path d="M538.0,496 h204.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="540" y="512" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BATTERY SSDT</text>
+<rect x="683.4" y="500" width="56.6" height="22" rx="11" fill="#eef1f4" stroke="none" stroke-width="1"/><rect x="683.9" y="500.5" width="55.6" height="21" rx="11" fill="none" stroke="#d1d9e0" stroke-width="1"/><text x="711.7" y="514.5" class="mono" font-size="10" font-weight="600" text-anchor="middle" fill="#59636e">opt-in</text>
+<text x="540" y="532" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">BTY-M6M · 99.9 Wh</text>
+<text x="540" y="548" class="mono t-muted" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">battery-msi.aml</text>
+<rect x="770" y="98" width="232" height="474" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/><rect x="770" y="96" width="232" height="474" rx="12" fill="#f6f8fa" stroke="none" stroke-width="1"/><rect x="770.5" y="96.5" width="231" height="473" rx="12" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-opacity="0.85"/>
+<path d="M784.0,96 h204.0" stroke="#6d28d9" stroke-width="3.5" stroke-linecap="round"/>
+<text x="786" y="128" class="mono t-text" font-size="15" font-weight="700" text-anchor="start" xml:space="preserve">gigabyte-aorus</text>
+<text x="786" y="148" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">GIGABYTE AORUS</text>
+<rect x="786" y="160" width="155.4" height="22" rx="11" fill="#eef1f4" stroke="none" stroke-width="1"/><rect x="786.5" y="160.5" width="154.4" height="21" rx="11" fill="none" stroke="#d1d9e0" stroke-width="1"/><text x="863.7" y="174.5" class="sans" font-size="10" font-weight="600" text-anchor="middle" fill="#59636e">Desktop · chassis 3 · DIMM</text>
+<text x="786" y="208" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">SYSTEM / BOARD</text>
+<text x="786" y="226" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">X670 AORUS ELITE AX</text>
+<text x="786" y="242" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">B650 PRO AX · Z790 MASTER</text>
+<text x="786" y="272" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BIOS (TYPE 0)</text>
+<text x="786" y="290" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">American Megatrends Intl.</text>
+<text x="786" y="306" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">F31 · F32b · F33</text>
+<text x="786" y="336" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">ACPI OEM · TABLE · CREATOR</text>
+<text x="786" y="354" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">ALASKA · A M I · AMI</text>
+<text x="786" y="384" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">PCI SUBSYSTEM</text>
+<text x="786" y="402" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">SubVendor 0x1458</text>
+<text x="786" y="418" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">0x5000 0x5001 0xd000</text>
+<text x="786" y="448" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">NIC MAC OUIS</text>
+<text x="786" y="466" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">18:c0:4d  74:d4:35</text>
+<text x="786" y="482" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">68:05:ca  00:1b:21</text>
+<path d="M784.0,496 h204.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="786" y="512" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BATTERY SSDT</text>
+<rect x="929.4" y="500" width="56.6" height="22" rx="11" fill="#eef1f4" stroke="none" stroke-width="1"/><rect x="929.9" y="500.5" width="55.6" height="21" rx="11" fill="none" stroke="#d1d9e0" stroke-width="1"/><text x="957.7" y="514.5" class="mono" font-size="10" font-weight="600" text-anchor="middle" fill="#59636e">opt-in</text>
+<text x="786" y="532" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">GAG-N4A · 99 Wh</text>
+<text x="786" y="548" class="mono t-muted" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">battery-gigabyte.aml</text>
+<rect x="1016" y="98" width="232" height="474" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/><rect x="1016" y="96" width="232" height="474" rx="12" fill="#f6f8fa" stroke="none" stroke-width="1"/><rect x="1016.5" y="96.5" width="231" height="473" rx="12" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-opacity="0.85"/>
+<path d="M1030.0,96 h204.0" stroke="#6d28d9" stroke-width="3.5" stroke-linecap="round"/>
+<text x="1032" y="128" class="mono t-text" font-size="15" font-weight="700" text-anchor="start" xml:space="preserve">dell-xps</text>
+<text x="1032" y="148" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">Dell Alienware / XPS</text>
+<rect x="1032" y="160" width="169.2" height="22" rx="11" fill="#6d28d9" stroke="none" stroke-width="1" fill-opacity="0.1"/><rect x="1032.5" y="160.5" width="168.2" height="21" rx="11" fill="none" stroke="#6d28d9" stroke-width="1" stroke-opacity="0.55"/><text x="1116.6" y="174.5" class="sans" font-size="10" font-weight="600" text-anchor="middle" fill="#6d28d9">Laptop · chassis 10 · SODIMM</text>
+<text x="1032" y="208" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">SYSTEM / BOARD</text>
+<text x="1032" y="226" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">Alienware m16 / m18</text>
+<text x="1032" y="242" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">XPS 15 9530</text>
+<text x="1032" y="272" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BIOS (TYPE 0)</text>
+<text x="1032" y="290" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">Dell Inc.</text>
+<text x="1032" y="306" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">1.18.0 · 1.20.0 · 1.21.0</text>
+<text x="1032" y="336" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">ACPI OEM · TABLE · CREATOR</text>
+<text x="1032" y="354" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">DELL · CBX3 · ASL</text>
+<text x="1032" y="384" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">PCI SUBSYSTEM</text>
+<text x="1032" y="402" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">SubVendor 0x1028</text>
+<text x="1032" y="418" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">0x0c4d 0x0c4e 0x0c74</text>
+<text x="1032" y="448" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">NIC MAC OUIS</text>
+<text x="1032" y="466" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">a4:bf:01  68:05:ca</text>
+<text x="1032" y="482" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">f8:b1:56  00:1b:21</text>
+<path d="M1030.0,496 h204.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="1032" y="512" class="sans" fill="#818b98" font-size="9.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">BATTERY SSDT</text>
+<rect x="1187.6" y="500" width="44.4" height="22" rx="11" fill="#1a7f37" stroke="none" stroke-width="1" fill-opacity="0.1"/><rect x="1188.1" y="500.5" width="43.4" height="21" rx="11" fill="none" stroke="#1a7f37" stroke-width="1" stroke-opacity="0.55"/><text x="1209.8" y="514.5" class="mono" font-size="10" font-weight="600" text-anchor="middle" fill="#1a7f37">auto</text>
+<text x="1032" y="532" class="mono t-text" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">DELL 8WRCR · 86 Wh</text>
+<text x="1032" y="548" class="mono t-muted" font-size="10.5" font-weight="400" text-anchor="start" xml:space="preserve">battery-dell.aml</text>
+<rect x="32" y="594" width="396" height="128" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/><rect x="32" y="592" width="396" height="128" rx="12" fill="#f6f8fa" stroke="none" stroke-width="1"/><rect x="32.5" y="592.5" width="395" height="127" rx="12" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<text x="50" y="624" class="mono t-text" font-size="15" font-weight="700" text-anchor="start" xml:space="preserve">auto</text>
+<text x="50" y="648" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">Picks one of the five presets</text>
+<text x="50" y="672" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">deterministically from the seed;</text>
+<text x="50" y="691" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">alias: random</text>
+<rect x="442" y="594" width="396" height="128" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/><rect x="442" y="592" width="396" height="128" rx="12" fill="#f6f8fa" stroke="none" stroke-width="1"/><rect x="442.5" y="592.5" width="395" height="127" rx="12" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<text x="460" y="624" class="mono t-text" font-size="15" font-weight="700" text-anchor="start" xml:space="preserve">custom</text>
+<text x="460" y="648" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">Starts empty</text>
+<text x="460" y="672" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">applies only the sections you write;</text>
+<text x="460" y="691" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">CPU flags untouched without cpu.*</text>
+<rect x="852" y="594" width="396" height="128" rx="12" fill="#1f2328" stroke="none" stroke-width="1" fill-opacity="0.06"/><rect x="852" y="592" width="396" height="128" rx="12" fill="#f6f8fa" stroke="none" stroke-width="1"/><rect x="852.5" y="592.5" width="395" height="127" rx="12" fill="none" stroke="#d1d9e0" stroke-width="1"/>
+<text x="870" y="624" class="mono t-text" font-size="15" font-weight="700" text-anchor="start" xml:space="preserve">shared catalogues</text>
+<text x="870" y="648" class="sans t-text" font-size="13" font-weight="600" text-anchor="start" xml:space="preserve">Used by every preset</text>
+<text x="870" y="672" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">6 NVMe · 3 SATA models · DDR5 parts by RAM</text>
+<text x="870" y="691" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">tier and form factor · CPU by host vendor</text>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 582" width="1280" height="582" role="img" aria-label="Same VM with hardware-profile skipped and applied">
+<title>Same VM with hardware-profile skipped and applied</title>
+<defs>
+  <style>
+    .sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", "Noto Sans Mono CJK SC", monospace; }
+    .t-text { fill: #f0f6fc; }
+    .t-muted { fill: #9198a1; }
+    .t-subtle { fill: #6e7681; }
+    
+  </style>
+<linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#151b23"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#3d444d"/></pattern><marker id="arrow-acc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#a78bfa"/></marker>
+<marker id="arrow-base" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#9198a1"/></marker>
+</defs>
+<rect x="0" y="0" width="1280" height="582" rx="16" fill="url(#bg-grad)" stroke="none" stroke-width="1"/>
+<rect x="0.5" y="0.5" width="1279" height="581" rx="16" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="40" y="48" class="sans t-text" font-size="20" font-weight="700" text-anchor="start" xml:space="preserve">同一台虚拟机：跳过插件与启用插件</text><text x="40" y="70" class="sans t-muted" font-size="12.5" font-weight="400" text-anchor="start" xml:space="preserve">取自 kiln plan win11 --skip-plugin hardware-profile 与 kiln plan win11（预设 lenovo-legion）的真实值</text>
+<text x="48" y="108" class="sans" fill="#6e7681" font-size="10.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">参数</text>
+<text x="278" y="108" class="sans" fill="#fb923c" font-size="10.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">KILN 的计划</text>
+<text x="692" y="108" class="sans" fill="#a78bfa" font-size="10.5" font-weight="700" text-anchor="start" xml:space="preserve" letter-spacing="1.1">经 HARDWARE-PROFILE 之后</text>
+<rect x="32" y="128" width="218" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="32.5" y="128.5" width="217" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="48" y="163.5" class="mono t-text" font-size="12.5" font-weight="700" text-anchor="start" xml:space="preserve">-smbios type=1</text>
+<rect x="262" y="128" width="362" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="262.5" y="128.5" width="361" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="278" y="163.5" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">serial=SD1K1RGH5HHK</text>
+<path d="M632,159 L668,159" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="676" y="128" width="572" height="62" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="676" y="128" width="572" height="62" rx="12" fill="#a78bfa" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="676.5" y="128.5" width="571" height="61" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="692" y="154.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">manufacturer=LENOVO,product=82YQ,</text>
+<text x="692" y="172.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">version=Legion Pro 7 16ARX8H,serial=PF4KF6QB,…</text>
+<rect x="32" y="198" width="218" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="32.5" y="198.5" width="217" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="48" y="233.5" class="mono t-text" font-size="11" font-weight="700" text-anchor="start" xml:space="preserve">-smbios type=0 · 4 · 11 · 17</text>
+<rect x="262" y="198" width="362" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="262.5" y="198.5" width="361" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="278" y="233.5" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">（计划中没有）</text>
+<path d="M632,229 L668,229" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="676" y="198" width="572" height="62" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="676" y="198" width="572" height="62" rx="12" fill="#a78bfa" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="676.5" y="198.5" width="571" height="61" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="692" y="224.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">type=0 vendor=LENOVO,version=LPCN59WW,…</text>
+<text x="692" y="242.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">type=17 part=HMCG66MEBSA092N,form_factor=13,…</text>
+<rect x="32" y="268" width="218" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="32.5" y="268.5" width="217" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="48" y="303.5" class="mono t-text" font-size="12.5" font-weight="700" text-anchor="start" xml:space="preserve">-machine</text>
+<rect x="262" y="268" width="362" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="262.5" y="268.5" width="361" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="278" y="303.5" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">q35,…,pflash1=kiln-fw-vars</text>
+<path d="M632,299 L668,299" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="676" y="268" width="572" height="62" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="676" y="268" width="572" height="62" rx="12" fill="#a78bfa" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="676.5" y="268.5" width="571" height="61" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="692" y="294.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">…,x-oem-id=LENOVO,x-oem-table-id=LPCN59WW,</text>
+<text x="692" y="312.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">x-oem-creator-id=LPCN,x-pci-subvendor-id=0x17aa,…</text>
+<rect x="32" y="338" width="218" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="32.5" y="338.5" width="217" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="48" y="373.5" class="mono t-text" font-size="12.5" font-weight="700" text-anchor="start" xml:space="preserve">-cpu</text>
+<rect x="262" y="338" width="362" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="262.5" y="338.5" width="361" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="278" y="364.5" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">host,…,invtsc=on,hv-relaxed=on,</text>
+<text x="278" y="382.5" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">hv-vapic=on,…（共 14 个 hv-* 选项）</text>
+<path d="M632,369 L668,369" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="676" y="338" width="572" height="62" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="676" y="338" width="572" height="62" rx="12" fill="#a78bfa" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="676.5" y="338.5" width="571" height="61" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="692" y="364.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">host,migratable=off,topoext=on,invtsc=on,</text>
+<text x="692" y="382.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">kvm=off,hypervisor=off</text>
+<rect x="32" y="408" width="218" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="32.5" y="408.5" width="217" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="48" y="443.5" class="mono t-text" font-size="12.5" font-weight="700" text-anchor="start" xml:space="preserve">-device nvme  disk0</text>
+<rect x="262" y="408" width="362" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="262.5" y="408.5" width="361" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="278" y="443.5" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">serial=X3FYEFUFC0W137YH,bus=kiln-rp1</text>
+<path d="M632,439 L668,439" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="676" y="408" width="572" height="62" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="676" y="408" width="572" height="62" rx="12" fill="#a78bfa" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="676.5" y="408.5" width="571" height="61" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="692" y="434.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">model=SAMSUNG MZVL2512HCJQ-00B00,</text>
+<text x="692" y="452.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">x-id-vendor=0x144d,… + nvme-subsys nqn=…samsung:…</text>
+<rect x="32" y="478" width="218" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="32.5" y="478.5" width="217" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="48" y="513.5" class="mono t-text" font-size="12.5" font-weight="700" text-anchor="start" xml:space="preserve">-device igb  net0</text>
+<rect x="262" y="478" width="362" height="62" rx="12" fill="#151b23" stroke="none" stroke-width="1"/><rect x="262.5" y="478.5" width="361" height="61" rx="12" fill="none" stroke="#3d444d" stroke-width="1"/>
+<text x="278" y="513.5" class="mono t-muted" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">mac=7a:43:9b:47:28:88</text>
+<path d="M632,509 L668,509" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow-acc)"/>
+<rect x="676" y="478" width="572" height="62" rx="12" fill="#0d1117" stroke="none" stroke-width="1"/><rect x="676" y="478" width="572" height="62" rx="12" fill="#a78bfa" stroke="none" stroke-width="1" fill-opacity="0.12"/><rect x="676.5" y="478.5" width="571" height="61" rx="12" fill="none" stroke="#a78bfa" stroke-width="1.2" stroke-opacity="0.85"/>
+<text x="692" y="504.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">mac=c8:5b:76:d3:44:24,</text>
+<text x="692" y="522.5" class="mono t-text" font-size="11.5" font-weight="400" text-anchor="start" xml:space="preserve">x-id-subvendor=0x17aa,x-id-subdevice=0x3812</text>
+</svg>
