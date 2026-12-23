@@ -32,6 +32,9 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 的固件身份键、PCI 子系统 ID、NVMe/SATA/网卡描述和 CPU 标志，全部指向同一个厂商和型号，并由种子确定性地选出。
 它面向希望虚拟机各处硬件描述彼此对得上、又不想手写几十个 QEMU 参数的 Kiln 用户，最后还会用内置的一致性审计检查结果。
 
+> [!TIP]
+> **推荐搭配：完整的 kiln-vm 组件。** 用 [Kiln](https://github.com/kiln-vm/kiln) 管理虚拟机，用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 作为 QEMU、[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 作为 UEFI 固件，加上 [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) 生成一致的 OEM 硬件身份，最后在 Windows 里用 [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) 核对。各组件也能单独搭配原版 QEMU 和 OVMF 使用，但只有整套配合，同一份身份才能贯穿 SMBIOS、ACPI、PCI 和固件：kiln-qemu 的 0002–0004 补丁提供 kiln-hardware-profile 写入的 QEMU 参数，kiln-ovmf 把身份写进固件自己生成的表。
+
 ## 概览
 
 插件只有一个 Python 文件，只用标准库。Kiln 在每次 `kiln plan` 和每次启动时，都在插件沙箱里运行它：插件从 stdin
@@ -259,8 +262,8 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 | :--- | :--- | :--- |
 | [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+（Plan v2、插件选项白名单） | `[[network]] model = "igb"` 需 `v0.9.2`+；已在 `v0.9.3` 上验证 |
 | Python | 宿主机 3.10+ | 只用标准库；通过 `#!/usr/bin/env python3` 启动 |
-| QEMU | `engine = "qemu-next"` 需 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | `engine = "stock"` 可用上游 QEMU |
-| 固件 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0`（可选） | 读取 `opt/org.kiln/*` 键；设 `acpi.fw_cfg = false` 可不写这些键 |
+| QEMU | 推荐 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu)，默认的 `engine = "qemu-next"` 需要它 | `engine = "stock"` 可用上游 QEMU，但会跳过补丁新增的参数 |
+| 固件 | 推荐 [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0` 及以上 | 读取 `opt/org.kiln/*` 键；设 `acpi.fw_cfg = false` 可不写这些键 |
 | 机型 | x86_64，`q35` | 插件修改 Kiln 的 `machine`、`cpu` 和设备参数 |
 
 以 root 身份通过 systemd 运行 kilnd 时，服务单元需要放行插件沙箱（`CAP_SYS_ADMIN`、`RestrictNamespaces=net`、
@@ -435,13 +438,13 @@ ID 写成 `"0x17aa"`（或整数），范围 `0x0001` 到 `0xfffe`。
   <img alt="Kiln 生态：kiln-hardware-profile、kiln、kiln-qemu、kiln-ovmf、kiln-vm-check" src="docs/images/ecosystem-zh-light.svg" width="100%">
 </picture>
 
-| 仓库 | 角色 | 最新版本 | 语言 | 可见性 |
-| :--- | :--- | :--- | :--- | :--- |
-| [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.9.3 | Rust | 公开 |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 个子系统补丁 | v1.1.1 | C | 私有 |
-| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python | 公开 |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.2.1 | Python | 公开 |
-| [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows 客户机身份与一致性检查工具 | v1.2.0 | Go | 公开 |
+| 仓库 | 角色 | 最新版本 | 语言 |
+| :--- | :--- | :--- | :--- |
+| [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.9.3 | Rust |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 个子系统补丁 | v1.1.1 | C |
+| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.2.1 | Python |
+| [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows 客户机身份与一致性检查工具 | v1.2.0 | Go |
 
 ## 文档
 

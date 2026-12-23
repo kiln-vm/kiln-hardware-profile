@@ -34,6 +34,16 @@ describe the same vendor and model, picked deterministically from a seed. It is 
 hardware descriptor of a VM to agree with every other one, without writing dozens of QEMU options by hand, and it checks
 the result with a built-in coherence audit.
 
+> [!TIP]
+> **Recommended setup: the full kiln-vm stack.** Run VMs with [Kiln](https://github.com/kiln-vm/kiln), use
+> [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) as the QEMU binary and [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) as the UEFI
+> firmware, add [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) for a coherent OEM hardware
+> identity, and check the result inside Windows with [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check). Each
+> part also works on its own with stock QEMU and OVMF, but only together does one identity reach
+> SMBIOS, ACPI, PCI and the firmware: kiln-qemu patches 0002–0004 add the QEMU options
+> kiln-hardware-profile writes, and kiln-ovmf applies the identity to the tables the firmware
+> builds itself.
+
 ## Overview
 
 The plugin is a single Python file with no dependencies outside the standard library. Kiln runs it in its plugin
@@ -278,8 +288,8 @@ and a Lenovo manufacturer with the ASUS SubVendor `0x1043`); the second sets `au
 | :--- | :--- | :--- |
 | [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+ (Plan v2, plugin option whitelist) | `v0.9.2`+ for `[[network]] model = "igb"`; tested with `v0.9.3` |
 | Python | 3.10+ on the host | standard library only; started via `#!/usr/bin/env python3` |
-| QEMU | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) for `engine = "qemu-next"` | upstream QEMU works with `engine = "stock"` |
-| Firmware | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0` (optional) | reads the `opt/org.kiln/*` keys; set `acpi.fw_cfg = false` to omit them |
+| QEMU | recommended: [kiln-qemu](https://github.com/kiln-vm/kiln-qemu), required for `engine = "qemu-next"` (the default) | upstream QEMU works with `engine = "stock"`, which skips the patched options |
+| Firmware | recommended: [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0`+ | reads the `opt/org.kiln/*` keys; set `acpi.fw_cfg = false` to omit them |
 | Machine | x86_64, `q35` | the plugin edits Kiln's `machine`, `cpu` and device arguments |
 
 When kilnd runs as root under systemd, its unit must allow the plugin sandbox (`CAP_SYS_ADMIN`,
@@ -454,13 +464,13 @@ IDs are written as `"0x17aa"` (or an integer) between `0x0001` and `0xfffe`.
   <img alt="The Kiln ecosystem: kiln-hardware-profile, kiln, kiln-qemu, kiln-ovmf, kiln-vm-check" src="docs/images/ecosystem-light.svg" width="100%">
 </picture>
 
-| Repository | Role | Latest | Language | Visibility |
-| :--- | :--- | :--- | :--- | :--- |
-| [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust | public |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 subsystem patches | v1.1.1 | C | private |
-| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python | public |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.2.1 | Python | public |
-| [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go | public |
+| Repository | Role | Latest | Language |
+| :--- | :--- | :--- | :--- |
+| [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 subsystem patches | v1.1.1 | C |
+| [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.2.1 | Python |
+| [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go |
 
 ## Documentation
 
