@@ -43,11 +43,11 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 
 | | |
 | :--- | :--- |
-| 版本 | `v1.2.1`（`hardware-profile/plugin.toml`） |
+| 版本 | `v1.2.2`（`hardware-profile/plugin.toml`） |
 | 类型 | Kiln 计划插件，`plan_version = 2`，`timeout_ms = 5000` |
 | 语言 | Python 3.10+，只用标准库（`hardware-profile/hardware-profile.py`） |
 | 平台 | Linux 上的 Kiln，x86_64 `q35` 客户机 |
-| 配套 | `engine = "qemu-next"` 用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 补丁 `0002`–`0004`；`engine = "stock"` 用上游 QEMU；[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 读取 `-fw_cfg` 键 |
+| 配套 | `engine = "kiln-qemu"` 用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 补丁 `0002`–`0004`；`engine = "stock"` 用上游 QEMU；[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 读取 `-fw_cfg` 键 |
 | 验证基线 | Kiln `v0.9.3` + kiln-qemu + kiln-ovmf `v1.1.0`（见 [ROADMAP.md](ROADMAP.md)），10/10 个测试用例通过 |
 | 许可证 | [Apache-2.0](LICENSE) |
 
@@ -57,7 +57,7 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 
 - **SMBIOS Type 0、1、2、3、4、11、17。** 新增 Type 0（BIOS 厂商、版本、日期、release、`vm=off`）；把厂商、产品、
   版本、SKU、系列和序列号合并进 Kiln 自己的 Type 1/2/3；新增 Type 4（插槽、CPU 厂商与型号、频率、
-  `processor-family`）、Type 11 OEM 字符串和 Type 17 内存。`engine = "qemu-next"` 时还会写入 `chassis-type`
+  `processor-family`）、Type 11 OEM 字符串和 Type 17 内存。`engine = "kiln-qemu"` 时还会写入 `chassis-type`
   （笔记本预设为 10，台式机预设为 3）以及 Type 17 的 `form_factor`（13 = SODIMM，9 = DIMM）和 `mem_type=34`（DDR5）。
 - **按厂商格式生成序列号。** 整机、主板、机箱序列号沿用预设厂商的格式（例如联想的 `PF4…` / `L1HF…`，
   戴尔主板的 `CN0…-A00`）。设 `preserve_kiln_serials = true` 则保留 Kiln 生成的序列号。
@@ -67,7 +67,7 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 - **CPU 描述取自宿主机。** 宿主机 CPU 型号名是普通可打印字符串时，Type 4 的 `version` 直接用它；否则按宿主机厂商和
   机身形态选一个对应型号（Ryzen 9 7945HX、Ryzen 7 7800X3D、Core i9-13900HX、Core i7-13700K 等）。插槽
   （`FP7r2`、`AM5`、`BGA1964`、`LGA1700`）按同样规则选取。
-- **ACPI 表头。** 按预设设置 `-machine x-oem-id` 和 `x-oem-table-id`；`qemu-next` 下还会设置 `x-oem-creator-id`、
+- **ACPI 表头。** 按预设设置 `-machine x-oem-id` 和 `x-oem-table-id`；`kiln-qemu` 下还会设置 `x-oem-creator-id`、
   `x-fwcfg-acpi=off`（不生成 `QEMU0002` fw_cfg ACPI 设备）和 `x-acpi-waet=off`（不生成 `WAET` 表）。
   开启 `disable_tco` 时写入 `-global ICH9-LPC.enable_tco=off`，关闭 ICH9 的 TCO 看门狗。
 - **通过 `-fw_cfg` 传递固件身份。** 标准的 `-fw_cfg name=opt/org.kiln/…,string=…` 条目携带固件厂商、固件版本
@@ -77,7 +77,7 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
   Creator ID 与各自预设一致（联想每个 BIOS 版本 `LPCN52WW`、`LPCN56WW`、`LPCN59WW`、`LPCN61WW` 各一份）。
   笔记本预设自动以 Kiln `file` 资源的形式挂载；台式机预设只在 `acpi.auto_battery = true` 时挂载。计划里已有
   `-acpitable` 时不自动挂载；设置 `acpi.tables` 则改为挂载你指定的列表。
-- **PCI 子系统 ID。** `qemu-next` 下设置 q35 全局 `x-pci-subvendor-id` / `x-pci-subdevice-id`，并在每个
+- **PCI 子系统 ID。** `kiln-qemu` 下设置 q35 全局 `x-pci-subvendor-id` / `x-pci-subdevice-id`，并在每个
   `pcie-root-port`、`qemu-xhci` 和网卡上设置 `x-id-*`。Root Port 和 xHCI 的厂商/设备 ID 跟随宿主机 CPU 厂商
   （AMD 用 `0x1022`，Intel 用 `0x8086` 的型号）。
 - **NVMe、SATA 与光驱描述。** NVMe 从 6 款硬盘（三星、WD_BLACK、SK hynix、铠侠、英睿达）中取型号、固件版本和
@@ -102,7 +102,7 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 
 ### 引擎与安全
 
-- **两种引擎模式。** `engine = "qemu-next"`（默认）写入全部参数，包括 kiln-qemu 补丁 `0002`–`0004` 新增的参数。
+- **两种引擎模式。** `engine = "kiln-qemu"`（默认）写入全部参数，包括 kiln-qemu 补丁 `0002`–`0004` 新增的参数。
   `engine = "stock"` 只写上游 QEMU 认识的参数，NVMe 退回 `use-intel-id=on`，并在一条警告里列出所有跳过的参数。
   哪些参数属于哪一类见[层映射](#层映射)。
 - **严格的输入检查。** 未知字段、非 ASCII 或类似路径的字符串、超长的 ACPI ID（6/8/4 字节）、超出
@@ -139,7 +139,7 @@ flowchart LR
     B -- "是" --> C["预设 + 种子<br/>SHA-256 派生"]
     C --> D["SMBIOS · ACPI · fw_cfg<br/>PCI · 磁盘 · CPU"]
     D --> E{"engine"}
-    E -- "qemu-next" --> F["全部参数，含<br/>kiln-qemu 0002-0004"]
+    E -- "kiln-qemu" --> F["全部参数，含<br/>kiln-qemu 0002-0004"]
     E -- "stock" --> G["上游参数<br/>+ 跳过项警告"]
     F --> H["一致性审计"]
     G --> H
@@ -209,7 +209,7 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 
 ## 运行效果
 
-以下画面都是 Kiln `v0.9.3` 与本插件 `v1.2.1` 的真实输出（标 `…` 处有删节，长行按终端宽度折行，临时路径替换成了
+以下画面都是 Kiln `v0.9.3` 与本插件 `v1.2.2` 的真实输出（标 `…` 处有删节，长行按终端宽度折行，临时路径替换成了
 安装路径）。
 
 **测试用例**：在仓库根目录运行，每个用例在 Kiln 的插件沙箱里跑两遍。
@@ -220,7 +220,7 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
   <img alt="kiln plugin test hardware-profile：10 个通过，0 个失败" src="docs/images/term-plugin-test-light.svg">
 </picture>
 
-**计划预览**：一台使用 `preset = "lenovo-legion"`、`engine = "qemu-next"` 的 Windows 虚拟机。`set by plugins` 一节列出
+**计划预览**：一台使用 `preset = "lenovo-legion"`、`engine = "kiln-qemu"` 的 Windows 虚拟机。`set by plugins` 一节列出
 插件新增或修改的每个参数；`identity` 一节是 Kiln 自己生成、随后被插件替换的序列号和 MAC（`7a:43:9b:…` 带本地管理位，
 因此换成了预设中联想 OUI 下的 `c8:5b:76:…`）。
 
@@ -262,7 +262,7 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 | :--- | :--- | :--- |
 | [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+（Plan v2、插件选项白名单） | `[[network]] model = "igb"` 需 `v0.9.2`+；已在 `v0.9.3` 上验证 |
 | Python | 宿主机 3.10+ | 只用标准库；通过 `#!/usr/bin/env python3` 启动 |
-| QEMU | 推荐 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu)，默认的 `engine = "qemu-next"` 需要它 | `engine = "stock"` 可用上游 QEMU，但会跳过补丁新增的参数 |
+| QEMU | 推荐 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu)，默认的 `engine = "kiln-qemu"` 需要它 | `engine = "stock"` 可用上游 QEMU，但会跳过补丁新增的参数 |
 | 固件 | 推荐 [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0` 及以上 | 读取 `opt/org.kiln/*` 键；设 `acpi.fw_cfg = false` 可不写这些键 |
 | 机型 | x86_64，`q35` | 插件修改 Kiln 的 `machine`、`cpu` 和设备参数 |
 
@@ -277,9 +277,9 @@ Kiln 要求插件目录名与 `plugin.toml` 中的 `name = "hardware-profile"` �
 **从发行包安装**（每个版本附带压缩包和 `SHA256SUMS.txt`）：
 
 ```bash
-gh release download v1.2.1 -R kiln-vm/kiln-hardware-profile
+gh release download v1.2.2 -R kiln-vm/kiln-hardware-profile
 sha256sum -c SHA256SUMS.txt
-tar -xzf kiln-hardware-profile-v1.2.1.tar.gz
+tar -xzf kiln-hardware-profile-v1.2.2.tar.gz
 sudo kiln plugin install ./hardware-profile
 ```
 
@@ -302,7 +302,7 @@ kiln plugin list                           # 确认 kilnd 接受它
 ```toml
 [[plugin]]
 name = "hardware-profile"
-config = { preset = "lenovo-legion", engine = "qemu-next" }
+config = { preset = "lenovo-legion", engine = "kiln-qemu" }
 ```
 
 保存配置，开机前先预览结果：
@@ -339,7 +339,7 @@ audit = { strict = true }
 [[plugin]]
 name = "hardware-profile"
 [plugin.config]
-engine = "qemu-next"
+engine = "kiln-qemu"
 [plugin.config.smbios.system]
 manufacturer = "Micro-Star International Co., Ltd."
 product = "MS-7D75"
@@ -371,7 +371,7 @@ strip_hyperv = true
 | 字段 | 取值 | 默认值 |
 | :--- | :--- | :--- |
 | `preset` | `lenovo-legion`、`asus-rog`、`msi-mpg`、`gigabyte-aorus`、`dell-xps`、`auto`、`random`、`custom` | 写了 `smbios`/`acpi`/`pci`/`disks`/`cpu` 任一分节时为 `custom`，否则必填 |
-| `engine` | `"qemu-next"`、`"stock"` | `"qemu-next"` |
+| `engine` | `"kiln-qemu"`、`"stock"` | `"kiln-qemu"` |
 | `seed` | 可打印 ASCII，最长 128 字符 | 计划的 `identity.uuid` |
 | `preserve_kiln_serials` | `true` / `false`：保留 Kiln 的整机、主板、机箱序列号 | `false` |
 
@@ -382,20 +382,20 @@ strip_hyperv = true
 | `bios` | `vendor`、`version`、`date`、`release`（`"主.次"`）、`uefi`、`vm_off`（预设：`true`） | `-smbios type=0`；`vm=off`、`uefi=on/off` |
 | `system` | `manufacturer`、`product`、`version`、`serial`、`sku`、`family` | 合并进 Kiln 的 `smbios-type1` |
 | `board` | `manufacturer`、`product`、`version`、`serial`、`asset`、`location` | 合并进 `smbios-type2` |
-| `chassis` | `manufacturer`、`version`、`serial`、`asset`、`sku`、`chassis_type`（1–255） | 合并进 `smbios-type3`；`chassis-type` 需 `qemu-next` |
+| `chassis` | `manufacturer`、`version`、`serial`、`asset`、`sku`、`chassis_type`（1–255） | 合并进 `smbios-type3`；`chassis-type` 需 `kiln-qemu` |
 | `cpu` | `socket`、`manufacturer`、`version`、`max_speed`、`current_speed`、`family`、`serial`、`asset`、`part` | `-smbios type=4`（`sock_pfx`、`max-speed`、`current-speed`、`processor-family`） |
 | `oem_strings` | 字符串列表 | `-smbios type=11,value=…` |
-| `memory` | `locator_prefix`、`bank`、`manufacturer`、`part`、`serial`、`asset`、`speed`、`form_factor`、`mem_type` | `-smbios type=17`；`form_factor`/`mem_type` 需 `qemu-next` |
+| `memory` | `locator_prefix`、`bank`、`manufacturer`、`part`、`serial`、`asset`、`speed`、`form_factor`、`mem_type` | `-smbios type=17`；`form_factor`/`mem_type` 需 `kiln-qemu` |
 
 ### `acpi`
 
 | 字段 | 作用 | 预设默认值 |
 | :--- | :--- | :--- |
 | `oem_id`（≤ 6）、`oem_table_id`（≤ 8） | `-machine x-oem-id`、`x-oem-table-id`；同时作为 `-fw_cfg` 键写入 | 取自预设 |
-| `oem_creator_id`（≤ 4） | `-machine x-oem-creator-id`（`qemu-next`）；`-fw_cfg` 键 | 取自预设 |
+| `oem_creator_id`（≤ 4） | `-machine x-oem-creator-id`（`kiln-qemu`）；`-fw_cfg` 键 | 取自预设 |
 | `oem_revision` | 只写入 `-fw_cfg opt/org.kiln/acpi-oem-revision` | 不设置 |
-| `hide_fwcfg` | `x-fwcfg-acpi=off`：不生成 `QEMU0002` fw_cfg ACPI 设备（`qemu-next`） | `true` |
-| `hide_waet` | `x-acpi-waet=off`：不生成 `WAET` 表（`qemu-next`） | `true` |
+| `hide_fwcfg` | `x-fwcfg-acpi=off`：不生成 `QEMU0002` fw_cfg ACPI 设备（`kiln-qemu`） | `true` |
+| `hide_waet` | `x-acpi-waet=off`：不生成 `WAET` 表（`kiln-qemu`） | `true` |
 | `disable_tco` | `-global ICH9-LPC.enable_tco=off` | `true` |
 | `auto_battery` | 挂载 `assets/` 中该预设的电池 SSDT | 笔记本 `true`，台式机 `false` |
 | `fw_cfg` | 写入 `opt/org.kiln/*` 键 | `true`（`custom` 下同样） |
@@ -405,10 +405,10 @@ strip_hyperv = true
 
 | 字段 | 作用 |
 | :--- | :--- |
-| `subvendor_id`、`subdevice_id` | q35 全局 `x-pci-subvendor-id` / `x-pci-subdevice-id`（`qemu-next`） |
-| `root_port` | `vendor_id`、`device_id`、`subvendor_id`、`subdevice_id` → 每个 `pcie-root-port` 上的 `x-id-*`（`qemu-next`） |
-| `xhci` | 同样四个字段 → `qemu-xhci` 上的 `x-id-*`（`qemu-next`） |
-| `nic` | `model`（`e1000e` \| `igb`）、`subvendor_id`、`subdevice_id`（`qemu-next`）、`rewrite_mac`（预设：`true`） |
+| `subvendor_id`、`subdevice_id` | q35 全局 `x-pci-subvendor-id` / `x-pci-subdevice-id`（`kiln-qemu`） |
+| `root_port` | `vendor_id`、`device_id`、`subvendor_id`、`subdevice_id` → 每个 `pcie-root-port` 上的 `x-id-*`（`kiln-qemu`） |
+| `xhci` | 同样四个字段 → `qemu-xhci` 上的 `x-id-*`（`kiln-qemu`） |
+| `nic` | `model`（`e1000e` \| `igb`）、`subvendor_id`、`subdevice_id`（`kiln-qemu`）、`rewrite_mac`（预设：`true`） |
 
 ID 写成 `"0x17aa"`（或整数），范围 `0x0001` 到 `0xfffe`。
 
@@ -416,7 +416,7 @@ ID 写成 `"0x17aa"`（或整数），范围 `0x0001` 到 `0xfffe`。
 
 | 字段 | 作用 |
 | :--- | :--- |
-| `nvme` | `model`、`firmware_version`、`serial`、`subnqn`、`use_subsys`、`ioeventfd`、`use_intel_id`，以及 `vendor_id` / `device_id` / `subvendor_id` / `subdevice_id`（`x-id-*`，`qemu-next`） |
+| `nvme` | `model`、`firmware_version`、`serial`、`subnqn`、`use_subsys`、`ioeventfd`、`use_intel_id`，以及 `vendor_id` / `device_id` / `subvendor_id` / `subdevice_id`（`x-id-*`，`kiln-qemu`） |
 | `sata` | `ide-hd` 磁盘的 `model`、`serial` |
 | `cdrom` | `ide-cd` 光驱的 `model`、`serial` |
 | `by_id.<磁盘 ID>` | 单块盘的 `nvme` 字段，合并覆盖上面的默认值 |
@@ -443,7 +443,7 @@ ID 写成 `"0x17aa"`（或整数），范围 `0x0001` 到 `0xfffe`。
 | [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.9.3 | Rust |
 | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 个子系统补丁 | v1.1.1 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.2.1 | Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.2.2 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows 客户机身份与一致性检查工具 | v1.2.0 | Go |
 
 ## 文档
@@ -469,7 +469,7 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 
 | 用例 | 检查内容 |
 | :--- | :--- |
-| `lenovo-qemu-next` | AMD 宿主机上完整的 `lenovo-legion` 身份；保留手写的厂商 MAC；光驱型号 |
+| `lenovo-kiln-qemu` | AMD 宿主机上完整的 `lenovo-legion` 身份；保留手写的厂商 MAC；光驱型号 |
 | `asus-stock` | Intel 宿主机上 `engine = "stock"` 的 `asus-rog`；跳过项警告 |
 | `dell-laptop-battery` | `dell-xps` 自动挂载电池 SSDT |
 | `igb-16g-ram` | `pci.nic.model = "igb"` 与 16 GiB 内存档 |
@@ -487,7 +487,7 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 ```text
 kiln-hardware-profile/
 ├── hardware-profile/              可安装的插件（目录名 = 插件名）
-│   ├── plugin.toml                清单：版本 1.2.1、plan_version 2、超时 5000 ms
+│   ├── plugin.toml                清单：版本 1.2.2、plan_version 2、超时 5000 ms
 │   ├── hardware-profile.py        插件全部代码：目录数据、各层、引擎模式、审计
 │   ├── assets/                    8 个电池 SSDT（.aml）+ README.md
 │   └── tests/                     10 个测试用例（vm.toml、host.json、expect.json）

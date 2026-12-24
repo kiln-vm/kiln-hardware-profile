@@ -45,7 +45,7 @@
 <text x="20" y="481" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#e6edf3">  </tspan><tspan fill="#39c5cf">-device</tspan><tspan fill="#e6edf3"> e1000e,id=net0,netdev=net0,bus=kiln-rp2,mac=04:d4:c4:5a:38:5f  </tspan><tspan fill="#d29922">(changed by hardware-profile)</tspan></text>
 <text x="20" y="499.75" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#7d8590">…</tspan></text>
 <text x="20" y="518.5" class="mono" font-size="12.5" xml:space="preserve"><tspan font-weight="700" fill="#e6edf3">notes</tspan></text>
-<text x="20" y="537.25" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#e6edf3">  </tspan><tspan fill="#d29922">warn</tspan><tspan fill="#e6edf3">  当前 engine = &quot;stock&quot;，已跳过仅 qemu-next 支持的扩展参数：smbios.chassis.chassis_type (chassis-type)、sm</tspan></text>
+<text x="20" y="537.25" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#e6edf3">  </tspan><tspan fill="#d29922">warn</tspan><tspan fill="#e6edf3">  当前 engine = &quot;stock&quot;，已跳过仅 kiln-qemu 支持的扩展参数：smbios.chassis.chassis_type (chassis-type)、sm</tspan></text>
 <text x="20" y="556" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#e6edf3">bios.memory.form_factor (form_factor)、smbios.memory.mem_type (mem_type)、acpi.oem_creator_id (x-oem-creator-id)</tspan></text>
 <text x="20" y="574.75" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#e6edf3">、acpi.hide_fwcfg (x-fwcfg-acpi=off)、acpi.hide_waet (x-acpi-waet=off)、pci.subvendor_id (x-pci-subvendor-id)、p</tspan></text>
 <text x="20" y="593.5" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#e6edf3">ci.subdevice_id (x-pci-subdevice-id)、pci.root_port (x-id-vendor/device)、pci.xhci (x-id-*)、pci.nic (x-id-subve</tspan></text>

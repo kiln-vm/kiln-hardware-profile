@@ -27,9 +27,9 @@
 <text x="20" y="153.2" class="mono" font-size="13.5" xml:space="preserve"><tspan fill="#1a7f37">ok</tspan><tspan fill="#1f2328">    dell-laptop-battery</tspan></text>
 <text x="20" y="174.125" class="mono" font-size="13.5" xml:space="preserve"><tspan fill="#1a7f37">ok</tspan><tspan fill="#1f2328">    igb-16g-ram</tspan></text>
 <text x="20" y="195.05" class="mono" font-size="13.5" xml:space="preserve"><tspan fill="#1a7f37">ok</tspan><tspan fill="#1f2328">    invalid-hex</tspan></text>
-<text x="20" y="215.975" class="mono" font-size="13.5" xml:space="preserve"><tspan fill="#1a7f37">ok</tspan><tspan fill="#1f2328">    lenovo-qemu-next</tspan></text>
+<text x="20" y="215.975" class="mono" font-size="13.5" xml:space="preserve"><tspan fill="#1a7f37">ok</tspan><tspan fill="#1f2328">    lenovo-kiln-qemu</tspan></text>
 <text x="20" y="236.9" class="mono" font-size="13.5" xml:space="preserve"><tspan fill="#1a7f37">ok</tspan><tspan fill="#1f2328">    missing-config</tspan></text>
 <text x="20" y="257.825" class="mono" font-size="13.5" xml:space="preserve"><tspan fill="#1a7f37">ok</tspan><tspan fill="#1f2328">    passthrough-vga-warn</tspan></text>
 <text x="20" y="278.75" class="mono" font-size="13.5" xml:space="preserve"><tspan fill="#1a7f37">ok</tspan><tspan fill="#1f2328">    strict-audit-fail</tspan></text>
-<text x="20" y="299.675" class="mono" font-size="13.5" xml:space="preserve"><tspan font-weight="700" fill="#1f2328">hardware-profile 1.2.1:</tspan><tspan fill="#1f2328"> </tspan><tspan fill="#1a7f37">10 passed, 0 failed</tspan></text>
+<text x="20" y="299.675" class="mono" font-size="13.5" xml:space="preserve"><tspan font-weight="700" fill="#1f2328">hardware-profile 1.2.2:</tspan><tspan fill="#1f2328"> </tspan><tspan fill="#1a7f37">10 passed, 0 failed</tspan></text>
 </svg>

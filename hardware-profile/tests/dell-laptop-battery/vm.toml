@@ -28,4 +28,4 @@ seed = "9999999999999999999999999999999999999999999999999999999999999999"
 
 [[plugin]]
 name = "hardware-profile"
-config = { preset = "dell-xps", engine = "qemu-next" }
+config = { preset = "dell-xps", engine = "kiln-qemu" }

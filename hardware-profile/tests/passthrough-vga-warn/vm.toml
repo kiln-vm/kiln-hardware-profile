@@ -32,6 +32,6 @@ seed = "8888888888888888888888888888888888888888888888888888888888888888"
 name = "hardware-profile"
 [plugin.config]
 preset = "lenovo-legion"
-engine = "qemu-next"
+engine = "kiln-qemu"
 [plugin.config.cpu]
 mode = "keep"

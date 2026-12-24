@@ -53,11 +53,11 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
 
 | | |
 | :--- | :--- |
-| Version | `v1.2.1` (`hardware-profile/plugin.toml`) |
+| Version | `v1.2.2` (`hardware-profile/plugin.toml`) |
 | Kind | Kiln plan plugin, `plan_version = 2`, `timeout_ms = 5000` |
 | Language | Python 3.10+, standard library only (`hardware-profile/hardware-profile.py`) |
 | Platform | Kiln on Linux, x86_64 `q35` guests |
-| Pairs with | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) patches `0002`–`0004` for `engine = "qemu-next"`; upstream QEMU for `engine = "stock"`; [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) reads the `-fw_cfg` keys |
+| Pairs with | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) patches `0002`–`0004` for `engine = "kiln-qemu"`; upstream QEMU for `engine = "stock"`; [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) reads the `-fw_cfg` keys |
 | Tested baseline | Kiln `v0.9.3` + kiln-qemu + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 10/10 fixtures |
 | License | [Apache-2.0](LICENSE) |
 
@@ -68,7 +68,7 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
 - **SMBIOS Types 0, 1, 2, 3, 4, 11 and 17.** The plugin adds Type 0 (BIOS vendor, version, date, release, `vm=off`),
   merges vendor, product, version, SKU, family and serials into Kiln's own Type 1/2/3 entries, and adds Type 4 (socket,
   CPU manufacturer and version, speeds, `processor-family`), Type 11 OEM strings and Type 17 memory. With
-  `engine = "qemu-next"` it also writes `chassis-type` (10 for laptop presets, 3 for desktop presets) and Type 17
+  `engine = "kiln-qemu"` it also writes `chassis-type` (10 for laptop presets, 3 for desktop presets) and Type 17
   `form_factor` (13 = SODIMM, 9 = DIMM) and `mem_type=34` (DDR5).
 - **Vendor-style serials.** System, board and chassis serials follow the pattern of the preset's vendor (for example
   `PF4…` / `L1HF…` for Lenovo, `CN0…-A00` boards for Dell). Set `preserve_kiln_serials = true` to keep the serials
@@ -79,7 +79,7 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
 - **CPU description from the host.** Type 4 `version` uses the host's CPU model name when it is a plain printable name;
   otherwise the plugin picks a matching CPU for the host vendor and form factor (Ryzen 9 7945HX, Ryzen 7 7800X3D,
   Core i9-13900HX, Core i7-13700K and others). The socket (`FP7r2`, `AM5`, `BGA1964`, `LGA1700`) follows the same rule.
-- **ACPI table headers.** `-machine x-oem-id` and `x-oem-table-id` are set from the preset; with `qemu-next` the plugin
+- **ACPI table headers.** `-machine x-oem-id` and `x-oem-table-id` are set from the preset; with `kiln-qemu` the plugin
   also sets `x-oem-creator-id`, `x-fwcfg-acpi=off` (omits the `QEMU0002` fw_cfg ACPI device) and `x-acpi-waet=off`
   (omits the `WAET` table). `-global ICH9-LPC.enable_tco=off` turns off the ICH9 TCO watchdog when `disable_tco` is on.
 - **Firmware identity through `-fw_cfg`.** Standard `-fw_cfg name=opt/org.kiln/…,string=…` entries carry the firmware
@@ -91,7 +91,7 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
   `LPCN61WW`). Laptop presets attach theirs automatically as a Kiln `file` resource; desktop presets do so only with
   `acpi.auto_battery = true`. The automatic table is skipped when the plan already has an `-acpitable`; `acpi.tables`
   attaches your own list instead.
-- **PCI subsystem IDs.** With `qemu-next` the plugin sets the q35 global `x-pci-subvendor-id` / `x-pci-subdevice-id`
+- **PCI subsystem IDs.** With `kiln-qemu` the plugin sets the q35 global `x-pci-subvendor-id` / `x-pci-subdevice-id`
   and `x-id-*` on every `pcie-root-port`, on `qemu-xhci` and on the NIC. Root-port and xHCI vendor/device IDs follow the
   host CPU vendor (`0x1022` AMD or `0x8086` Intel parts).
 - **NVMe, SATA and CD-ROM descriptors.** NVMe gets a model, firmware version and PCI IDs from a pool of six drives
@@ -120,7 +120,7 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
 
 ### Engines and safety
 
-- **Two engine modes.** `engine = "qemu-next"` (default) writes every option, including those added by kiln-qemu
+- **Two engine modes.** `engine = "kiln-qemu"` (default) writes every option, including those added by kiln-qemu
   patches `0002`–`0004`. `engine = "stock"` writes only options upstream QEMU understands, falls back to
   `use-intel-id=on` for NVMe, and names every skipped option in one warning. The [layer map](#layer-map) shows which is
   which.
@@ -161,7 +161,7 @@ flowchart LR
     B -- "yes" --> C["preset + seed<br/>SHA-256 deriver"]
     C --> D["SMBIOS · ACPI · fw_cfg<br/>PCI · disks · CPU"]
     D --> E{"engine"}
-    E -- "qemu-next" --> F["all options incl.<br/>kiln-qemu 0002-0004"]
+    E -- "kiln-qemu" --> F["all options incl.<br/>kiln-qemu 0002-0004"]
     E -- "stock" --> G["upstream options<br/>+ skipped-list warning"]
     F --> H["coherence audit"]
     G --> H
@@ -233,7 +233,7 @@ next to Kiln's virtual VGA. The plugin's messages are written in Chinese.
 
 ## In action
 
-All pictures below are real output from Kiln `v0.9.3` and this plugin `v1.2.1` (lines cut where marked `…`, long
+All pictures below are real output from Kiln `v0.9.3` and this plugin `v1.2.2` (lines cut where marked `…`, long
 lines wrapped at the terminal width, scratch paths replaced with the installed paths).
 
 **Fixture tests**: run from the repository root; every case runs twice in Kiln's plugin sandbox.
@@ -244,7 +244,7 @@ lines wrapped at the terminal width, scratch paths replaced with the installed p
   <img alt="kiln plugin test hardware-profile: 10 passed, 0 failed" src="docs/images/term-plugin-test-light.svg">
 </picture>
 
-**Plan preview** of a Windows VM with `preset = "lenovo-legion"`, `engine = "qemu-next"`. The `set by plugins`
+**Plan preview** of a Windows VM with `preset = "lenovo-legion"`, `engine = "kiln-qemu"`. The `set by plugins`
 section lists each argument the plugin added or changed; `identity` shows the serials and MAC Kiln itself generated,
 which the plugin replaced (`7a:43:9b:…` has the locally-administered bit set, so it became `c8:5b:76:…`, a Lenovo
 OUI from the preset).
@@ -288,7 +288,7 @@ and a Lenovo manufacturer with the ASUS SubVendor `0x1043`); the second sets `au
 | :--- | :--- | :--- |
 | [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+ (Plan v2, plugin option whitelist) | `v0.9.2`+ for `[[network]] model = "igb"`; tested with `v0.9.3` |
 | Python | 3.10+ on the host | standard library only; started via `#!/usr/bin/env python3` |
-| QEMU | recommended: [kiln-qemu](https://github.com/kiln-vm/kiln-qemu), required for `engine = "qemu-next"` (the default) | upstream QEMU works with `engine = "stock"`, which skips the patched options |
+| QEMU | recommended: [kiln-qemu](https://github.com/kiln-vm/kiln-qemu), required for `engine = "kiln-qemu"` (the default) | upstream QEMU works with `engine = "stock"`, which skips the patched options |
 | Firmware | recommended: [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0`+ | reads the `opt/org.kiln/*` keys; set `acpi.fw_cfg = false` to omit them |
 | Machine | x86_64, `q35` | the plugin edits Kiln's `machine`, `cpu` and device arguments |
 
@@ -303,9 +303,9 @@ plugin is the `hardware-profile/` subdirectory.
 **From a release** (each release ships a tarball and `SHA256SUMS.txt`):
 
 ```bash
-gh release download v1.2.1 -R kiln-vm/kiln-hardware-profile
+gh release download v1.2.2 -R kiln-vm/kiln-hardware-profile
 sha256sum -c SHA256SUMS.txt
-tar -xzf kiln-hardware-profile-v1.2.1.tar.gz
+tar -xzf kiln-hardware-profile-v1.2.2.tar.gz
 sudo kiln plugin install ./hardware-profile
 ```
 
@@ -328,7 +328,7 @@ Add the plugin to a VM configuration:
 ```toml
 [[plugin]]
 name = "hardware-profile"
-config = { preset = "lenovo-legion", engine = "qemu-next" }
+config = { preset = "lenovo-legion", engine = "kiln-qemu" }
 ```
 
 Store the configuration and preview the result before booting:
@@ -365,7 +365,7 @@ A `custom` profile writes only what you give it (shortened from the `custom-over
 [[plugin]]
 name = "hardware-profile"
 [plugin.config]
-engine = "qemu-next"
+engine = "kiln-qemu"
 [plugin.config.smbios.system]
 manufacturer = "Micro-Star International Co., Ltd."
 product = "MS-7D75"
@@ -397,7 +397,7 @@ a named preset (or `auto`) uses; in `custom` mode a section has no effect unless
 | Key | Values | Default |
 | :--- | :--- | :--- |
 | `preset` | `lenovo-legion`, `asus-rog`, `msi-mpg`, `gigabyte-aorus`, `dell-xps`, `auto`, `random`, `custom` | `custom` if any of `smbios`/`acpi`/`pci`/`disks`/`cpu` is given, otherwise required |
-| `engine` | `"qemu-next"`, `"stock"` | `"qemu-next"` |
+| `engine` | `"kiln-qemu"`, `"stock"` | `"kiln-qemu"` |
 | `seed` | printable ASCII, up to 128 chars | the plan's `identity.uuid` |
 | `preserve_kiln_serials` | `true` / `false`: keep Kiln's system, board and chassis serials | `false` |
 
@@ -408,20 +408,20 @@ a named preset (or `auto`) uses; in `custom` mode a section has no effect unless
 | `bios` | `vendor`, `version`, `date`, `release` (`"major.minor"`), `uefi`, `vm_off` (preset: `true`) | `-smbios type=0`; `vm=off`, `uefi=on/off` |
 | `system` | `manufacturer`, `product`, `version`, `serial`, `sku`, `family` | merged into Kiln's `smbios-type1` |
 | `board` | `manufacturer`, `product`, `version`, `serial`, `asset`, `location` | merged into `smbios-type2` |
-| `chassis` | `manufacturer`, `version`, `serial`, `asset`, `sku`, `chassis_type` (1–255) | merged into `smbios-type3`; `chassis-type` needs `qemu-next` |
+| `chassis` | `manufacturer`, `version`, `serial`, `asset`, `sku`, `chassis_type` (1–255) | merged into `smbios-type3`; `chassis-type` needs `kiln-qemu` |
 | `cpu` | `socket`, `manufacturer`, `version`, `max_speed`, `current_speed`, `family`, `serial`, `asset`, `part` | `-smbios type=4` (`sock_pfx`, `max-speed`, `current-speed`, `processor-family`) |
 | `oem_strings` | list of strings | `-smbios type=11,value=…` |
-| `memory` | `locator_prefix`, `bank`, `manufacturer`, `part`, `serial`, `asset`, `speed`, `form_factor`, `mem_type` | `-smbios type=17`; `form_factor`/`mem_type` need `qemu-next` |
+| `memory` | `locator_prefix`, `bank`, `manufacturer`, `part`, `serial`, `asset`, `speed`, `form_factor`, `mem_type` | `-smbios type=17`; `form_factor`/`mem_type` need `kiln-qemu` |
 
 ### `acpi`
 
 | Key | Effect | Preset default |
 | :--- | :--- | :--- |
 | `oem_id` (≤ 6), `oem_table_id` (≤ 8) | `-machine x-oem-id`, `x-oem-table-id`; also sent as `-fw_cfg` keys | from the preset |
-| `oem_creator_id` (≤ 4) | `-machine x-oem-creator-id` (`qemu-next`); `-fw_cfg` key | from the preset |
+| `oem_creator_id` (≤ 4) | `-machine x-oem-creator-id` (`kiln-qemu`); `-fw_cfg` key | from the preset |
 | `oem_revision` | `-fw_cfg opt/org.kiln/acpi-oem-revision` only | unset |
-| `hide_fwcfg` | `x-fwcfg-acpi=off`: omits the `QEMU0002` fw_cfg ACPI device (`qemu-next`) | `true` |
-| `hide_waet` | `x-acpi-waet=off`: omits the `WAET` table (`qemu-next`) | `true` |
+| `hide_fwcfg` | `x-fwcfg-acpi=off`: omits the `QEMU0002` fw_cfg ACPI device (`kiln-qemu`) | `true` |
+| `hide_waet` | `x-acpi-waet=off`: omits the `WAET` table (`kiln-qemu`) | `true` |
 | `disable_tco` | `-global ICH9-LPC.enable_tco=off` | `true` |
 | `auto_battery` | attach the preset's battery SSDT from `assets/` | `true` on laptops, `false` on desktops |
 | `fw_cfg` | write the `opt/org.kiln/*` keys | `true` (also in `custom`) |
@@ -431,10 +431,10 @@ a named preset (or `auto`) uses; in `custom` mode a section has no effect unless
 
 | Key | Effect |
 | :--- | :--- |
-| `subvendor_id`, `subdevice_id` | q35 global `x-pci-subvendor-id` / `x-pci-subdevice-id` (`qemu-next`) |
-| `root_port` | `vendor_id`, `device_id`, `subvendor_id`, `subdevice_id` → `x-id-*` on every `pcie-root-port` (`qemu-next`) |
-| `xhci` | same four keys → `x-id-*` on `qemu-xhci` (`qemu-next`) |
-| `nic` | `model` (`e1000e` \| `igb`), `subvendor_id`, `subdevice_id` (`qemu-next`), `rewrite_mac` (preset: `true`) |
+| `subvendor_id`, `subdevice_id` | q35 global `x-pci-subvendor-id` / `x-pci-subdevice-id` (`kiln-qemu`) |
+| `root_port` | `vendor_id`, `device_id`, `subvendor_id`, `subdevice_id` → `x-id-*` on every `pcie-root-port` (`kiln-qemu`) |
+| `xhci` | same four keys → `x-id-*` on `qemu-xhci` (`kiln-qemu`) |
+| `nic` | `model` (`e1000e` \| `igb`), `subvendor_id`, `subdevice_id` (`kiln-qemu`), `rewrite_mac` (preset: `true`) |
 
 IDs are written as `"0x17aa"` (or an integer) between `0x0001` and `0xfffe`.
 
@@ -442,7 +442,7 @@ IDs are written as `"0x17aa"` (or an integer) between `0x0001` and `0xfffe`.
 
 | Key | Effect |
 | :--- | :--- |
-| `nvme` | `model`, `firmware_version`, `serial`, `subnqn`, `use_subsys`, `ioeventfd`, `use_intel_id`, and `vendor_id` / `device_id` / `subvendor_id` / `subdevice_id` (`x-id-*`, `qemu-next`) |
+| `nvme` | `model`, `firmware_version`, `serial`, `subnqn`, `use_subsys`, `ioeventfd`, `use_intel_id`, and `vendor_id` / `device_id` / `subvendor_id` / `subdevice_id` (`x-id-*`, `kiln-qemu`) |
 | `sata` | `model`, `serial` for `ide-hd` disks |
 | `cdrom` | `model`, `serial` for `ide-cd` drives |
 | `by_id.<disk id>` | the `nvme` keys for one disk, merged over the defaults above |
@@ -469,7 +469,7 @@ IDs are written as `"0x17aa"` (or an integer) between `0x0001` and `0xfffe`.
 | [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust |
 | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 subsystem patches | v1.1.1 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.2.1 | Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.2.2 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go |
 
 ## Documentation
@@ -497,7 +497,7 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 
 | Fixture | Checks |
 | :--- | :--- |
-| `lenovo-qemu-next` | full `lenovo-legion` identity on an AMD host; explicit vendor MAC kept; CD-ROM model |
+| `lenovo-kiln-qemu` | full `lenovo-legion` identity on an AMD host; explicit vendor MAC kept; CD-ROM model |
 | `asus-stock` | `asus-rog` on an Intel host with `engine = "stock"`; skipped-options warning |
 | `dell-laptop-battery` | `dell-xps` with its automatic battery SSDT |
 | `igb-16g-ram` | `pci.nic.model = "igb"` and the 16 GiB memory tier |
@@ -515,7 +515,7 @@ The pictures in `docs/images/` are generated by `tools/readme-art/kiln-hardware-
 ```text
 kiln-hardware-profile/
 ├── hardware-profile/              installable plugin (directory name = plugin name)
-│   ├── plugin.toml                manifest: version 1.2.1, plan_version 2, timeout 5000 ms
+│   ├── plugin.toml                manifest: version 1.2.2, plan_version 2, timeout 5000 ms
 │   ├── hardware-profile.py        the whole plugin: catalogues, layers, engine modes, audit
 │   ├── assets/                    8 battery SSDTs (.aml) + README.md
 │   └── tests/                     10 fixtures (vm.toml, host.json, expect.json)

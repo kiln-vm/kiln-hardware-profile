@@ -4,7 +4,7 @@
 
 ---
 
-## 1. 当前基线（v1.2.1）
+## 1. 当前基线（v1.2.2）
 
 已配套 **Kiln `v0.9.3` + `kiln-qemu`（补丁 `0001`–`0004`）+ `kiln-ovmf v1.1.0`** 完成全链路闭环（10/10 回归夹具通过）：
 
@@ -12,6 +12,7 @@
 - **`v1.1.0`**：补齐 PCIe Root Port 桥设备 SSVID 覆写（清除 `0x1B36`）、SMBIOS Type 17 `form_factor`（`SODIMM`/`DIMM`）与 `mem_type`（`DDR5`）、以及关闭 `WAET` 表（`x-acpi-waet=off`）。
 - **`v1.2.0`**：自动输出标准 QEMU `-fw_cfg`（`opt/org.kiln/*`），配合 `kiln-ovmf` 动态同步 UEFI `FirmwareVendor` / `FirmwareRevision` 以及 `WSMT` / `BGRT` / `TPM2` 表头，切换任意 OEM 预设无需重编固件。
 - **`v1.2.1`**：整理项目文档体系，对齐 `kiln-qemu` / `kiln-ovmf` 链路说明与版本基线。
+- **`v1.2.2`**：`engine` 取值统一为 `"kiln-qemu"`（默认）与 `"stock"`，生成的启动参数不变。
 
 ---
 
@@ -35,7 +36,7 @@
 
 | 阶段 | 模块 | 核心内容 |
 | :--- | :--- | :--- |
-| **Phase 1（已完成）** | 计划插件与动态固件联动 | `hardware-profile v1.2.1`、5 套品牌电池表、`-fw_cfg` 动态同步 `kiln-ovmf`、10 组回归测试 |
+| **Phase 1（已完成）** | 计划插件与动态固件联动 | `hardware-profile v1.2.2`、5 套品牌电池表、`-fw_cfg` 动态同步 `kiln-ovmf`、10 组回归测试 |
 | **Phase 2** | 预设库数据化 | 将 `hardware-profile.py` 内的 OEM / CPU / 内存 / NVMe 模板抽为同目录 `presets.json`，便于维护和供 CLI 复用 |
 | **Phase 3** | 宿主机硬件对齐（`host-clone`） | 若 `kiln-hostinfo` 后续暴露宿主机只读 `/sys/class/dmi/id`，补充 `host-clone` 预设直接读取宿主机主板与 BIOS 信息 |
 | **Phase 4** | CLI 状态重置与档案管理 | 结合 `kilnd` 关机态状态重置接口，支持通过 CLI 重建独立 `tpm/` 与 `nvram.fd`、刷新 `[identity] seed` 与 `[[network]] mac`，以及跨虚拟机查重 |

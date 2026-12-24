@@ -59,7 +59,7 @@
 <text x="688" y="340" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">vfio-pci next to kiln-vga / VGA / virtio-vga / bochs-display</text>
 <circle cx="674" cy="364" r="3.5" fill="#9a6700"/>
 <text x="688" y="368" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">engine = &quot;stock&quot;</text>
-<text x="688" y="387" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">lists every qemu-next option it skipped</text>
+<text x="688" y="387" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">lists every kiln-qemu option it skipped</text>
 <circle cx="674" cy="411" r="3.5" fill="#9a6700"/>
 <text x="688" y="415" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">Host TSC</text>
 <text x="688" y="434" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">hv-* removed but invtsc=on cannot be set on this host</text>

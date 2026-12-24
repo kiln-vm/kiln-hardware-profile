@@ -26,7 +26,7 @@ seed = "3333333333333333333333333333333333333333333333333333333333333333"
 [[plugin]]
 name = "hardware-profile"
 [plugin.config]
-engine = "qemu-next"
+engine = "kiln-qemu"
 [plugin.config.smbios.bios]
 vendor = "American Megatrends International, LLC."
 version = "1.K0"

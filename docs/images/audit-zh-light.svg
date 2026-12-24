@@ -59,7 +59,7 @@
 <text x="688" y="340" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">vfio-pci 与 kiln-vga / VGA / virtio-vga / bochs-display 并存</text>
 <circle cx="674" cy="364" r="3.5" fill="#9a6700"/>
 <text x="688" y="368" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">engine = &quot;stock&quot;</text>
-<text x="688" y="387" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">列出跳过的每个 qemu-next 参数</text>
+<text x="688" y="387" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">列出跳过的每个 kiln-qemu 参数</text>
 <circle cx="674" cy="411" r="3.5" fill="#9a6700"/>
 <text x="688" y="415" class="sans t-text" font-size="13.5" font-weight="600" text-anchor="start" xml:space="preserve">宿主机 TSC</text>
 <text x="688" y="434" class="mono t-muted" font-size="11" font-weight="400" text-anchor="start" xml:space="preserve">已移除 hv-*，但本机无法设置 invtsc=on</text>

@@ -2,11 +2,11 @@
 """Kiln plan plugin: hardware-profile
 
 Injects coherent OEM hardware identity into a Kiln Plan v2:
-- SMBIOS Type 0 / 1 / 2 / 3 (with qemu-next chassis-type) / 4 / 11 / 17
-- ACPI OEM header alignment (x-oem-id, x-oem-table-id, qemu-next x-oem-creator-id,
+- SMBIOS Type 0 / 1 / 2 / 3 (with kiln-qemu chassis-type) / 4 / 11 / 17
+- ACPI OEM header alignment (x-oem-id, x-oem-table-id, kiln-qemu x-oem-creator-id,
   x-fwcfg-acpi=off, x-acpi-waet=off), optional ICH9-LPC.enable_tco=off, and optional assets/ .aml tables
 - Dynamic OVMF UEFI firmware identity via standard QEMU -fw_cfg (opt/org.kiln/*)
-- PCI global subsystem ID (qemu-next x-pci-subvendor-id / x-pci-subdevice-id) and
+- PCI global subsystem ID (kiln-qemu x-pci-subvendor-id / x-pci-subdevice-id) and
   per-device PCI ID overrides (Root Ports, xHCI, NVMe, NICs)
 - NVMe controller model, firmware-version, SubNQN (nvme-subsys + nvme-ns), and
   SATA/CD-ROM model & serial overrides
@@ -758,8 +758,8 @@ def validate_user_config(config: dict) -> dict:
 
     if "engine" in config:
         eng = check_str(config["engine"], "config.engine", 32)
-        if eng not in ("qemu-next", "stock"):
-            fail('config.engine 只能是 "qemu-next" 或 "stock"')
+        if eng not in ("kiln-qemu", "stock"):
+            fail('config.engine 只能是 "kiln-qemu" 或 "stock"')
         out["engine"] = eng
 
     if "preset" in config:
@@ -1018,7 +1018,7 @@ def validate_user_config(config: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def apply_smbios(args: list[dict], smbios: dict, plugin_name: str, is_qemu_next: bool, skipped_next: list[str]) -> None:
+def apply_smbios(args: list[dict], smbios: dict, plugin_name: str, is_kiln_qemu: bool, skipped_options: list[str]) -> None:
     def upsert_smbios(kiln_id: str | None, new_id: str, smbios_type: int, fields: list[tuple[str, str]], insert_before: str | None = None, insert_after: str | None = None) -> None:
         if not fields:
             return
@@ -1070,10 +1070,10 @@ def apply_smbios(args: list[dict], smbios: dict, plugin_name: str, is_qemu_next:
     ch = smbios.get("chassis") or {}
     t3 = [(k, ch[k]) for k in ("manufacturer", "version", "serial", "asset", "sku") if k in ch]
     if "chassis_type" in ch:
-        if is_qemu_next:
+        if is_kiln_qemu:
             t3.append(("chassis-type", str(ch["chassis_type"])))
         else:
-            skipped_next.append("smbios.chassis.chassis_type (chassis-type)")
+            skipped_options.append("smbios.chassis.chassis_type (chassis-type)")
     upsert_smbios("smbios-type3", f"{plugin_name}:smbios-type3", 3, t3)
 
     # Type 4: CPU
@@ -1109,15 +1109,15 @@ def apply_smbios(args: list[dict], smbios: dict, plugin_name: str, is_qemu_next:
     if "speed" in mm:
         t17.append(("speed", str(mm["speed"])))
     if "form_factor" in mm:
-        if is_qemu_next:
+        if is_kiln_qemu:
             t17.append(("form_factor", str(mm["form_factor"])))
         else:
-            skipped_next.append("smbios.memory.form_factor (form_factor)")
+            skipped_options.append("smbios.memory.form_factor (form_factor)")
     if "mem_type" in mm:
-        if is_qemu_next:
+        if is_kiln_qemu:
             t17.append(("mem_type", str(mm["mem_type"])))
         else:
-            skipped_next.append("smbios.memory.mem_type (mem_type)")
+            skipped_options.append("smbios.memory.mem_type (mem_type)")
     upsert_smbios(None, f"{plugin_name}:smbios-type17", 17, t17)
 
 
@@ -1128,8 +1128,8 @@ def apply_machine_and_acpi(
     plugin_name: str,
     battery_asset: str | None,
     assets_dir: str | None,
-    is_qemu_next: bool,
-    skipped_next: list[str],
+    is_kiln_qemu: bool,
+    skipped_options: list[str],
 ) -> None:
     args = plan["qemu"]["args"]
     m_idx = find_arg_index(args, "machine")
@@ -1140,30 +1140,30 @@ def apply_machine_and_acpi(
         if "oem_table_id" in acpi:
             opts = set_opt(opts, "x-oem-table-id", acpi["oem_table_id"])
         if "oem_creator_id" in acpi:
-            if is_qemu_next:
+            if is_kiln_qemu:
                 opts = set_opt(opts, "x-oem-creator-id", acpi["oem_creator_id"])
             else:
-                skipped_next.append("acpi.oem_creator_id (x-oem-creator-id)")
+                skipped_options.append("acpi.oem_creator_id (x-oem-creator-id)")
         if acpi.get("hide_fwcfg"):
-            if is_qemu_next:
+            if is_kiln_qemu:
                 opts = set_opt(opts, "x-fwcfg-acpi", "off")
             else:
-                skipped_next.append("acpi.hide_fwcfg (x-fwcfg-acpi=off)")
+                skipped_options.append("acpi.hide_fwcfg (x-fwcfg-acpi=off)")
         if acpi.get("hide_waet"):
-            if is_qemu_next:
+            if is_kiln_qemu:
                 opts = set_opt(opts, "x-acpi-waet", "off")
             else:
-                skipped_next.append("acpi.hide_waet (x-acpi-waet=off)")
+                skipped_options.append("acpi.hide_waet (x-acpi-waet=off)")
         if "subvendor_id" in pci:
-            if is_qemu_next:
+            if is_kiln_qemu:
                 opts = set_opt(opts, "x-pci-subvendor-id", pci["subvendor_id"])
             else:
-                skipped_next.append("pci.subvendor_id (x-pci-subvendor-id)")
+                skipped_options.append("pci.subvendor_id (x-pci-subvendor-id)")
         if "subdevice_id" in pci:
-            if is_qemu_next:
+            if is_kiln_qemu:
                 opts = set_opt(opts, "x-pci-subdevice-id", pci["subdevice_id"])
             else:
-                skipped_next.append("pci.subdevice_id (x-pci-subdevice-id)")
+                skipped_options.append("pci.subdevice_id (x-pci-subdevice-id)")
         args[m_idx]["value"] = join_opts(opts)
 
     if acpi.get("disable_tco"):
@@ -1286,8 +1286,8 @@ def apply_devices(
     plugin_name: str,
     tmpl: dict | None,
     deriver: Deriver,
-    is_qemu_next: bool,
-    skipped_next: list[str],
+    is_kiln_qemu: bool,
+    skipped_options: list[str],
 ) -> None:
     rp_cfg = pci.get("root_port") or {}
     xhci_cfg = pci.get("xhci") or {}
@@ -1306,7 +1306,7 @@ def apply_devices(
     for arg in args:
         drv = device_driver(arg)
         if drv == "pcie-root-port" and rp_cfg:
-            if is_qemu_next:
+            if is_kiln_qemu:
                 opts = split_opts(arg.get("value") or "")
                 for cfg_k, q_k in (
                     ("vendor_id", "x-id-vendor"),
@@ -1323,7 +1323,7 @@ def apply_devices(
             continue
 
         if drv == "qemu-xhci" and xhci_cfg:
-            if is_qemu_next:
+            if is_kiln_qemu:
                 opts = split_opts(arg.get("value") or "")
                 for cfg_k, q_k in (
                     ("vendor_id", "x-id-vendor"),
@@ -1358,7 +1358,7 @@ def apply_devices(
                     changed = True
             has_nic_pci = "subvendor_id" in nic_cfg or "subdevice_id" in nic_cfg
             if has_nic_pci:
-                if is_qemu_next:
+                if is_kiln_qemu:
                     if "subvendor_id" in nic_cfg:
                         opts = set_opt(opts, "x-id-subvendor", nic_cfg["subvendor_id"])
                         changed = True
@@ -1392,7 +1392,7 @@ def apply_devices(
 
             has_custom_pci = any(k in dcfg for k in ("vendor_id", "device_id", "subvendor_id", "subdevice_id"))
             if has_custom_pci:
-                if is_qemu_next:
+                if is_kiln_qemu:
                     for cfg_k, q_k in (
                         ("vendor_id", "x-id-vendor"),
                         ("device_id", "x-id-device"),
@@ -1467,13 +1467,13 @@ def apply_devices(
     args[:] = out_args
 
     if rp_skipped:
-        skipped_next.append("pci.root_port (x-id-vendor/device)")
+        skipped_options.append("pci.root_port (x-id-vendor/device)")
     if xhci_skipped:
-        skipped_next.append("pci.xhci (x-id-*)")
+        skipped_options.append("pci.xhci (x-id-*)")
     if nic_skipped:
-        skipped_next.append("pci.nic (x-id-subvendor/subdevice)")
+        skipped_options.append("pci.nic (x-id-subvendor/subdevice)")
     if nvme_pci_skipped:
-        skipped_next.append("disks.nvme PCI ID (x-id-*)")
+        skipped_options.append("disks.nvme PCI ID (x-id-*)")
 
 
 def apply_cpu(args: list[dict], cpu_cfg: dict, host: dict, warnings: list[str]) -> None:
@@ -1657,7 +1657,7 @@ def main() -> None:
     raw_config = data.get("config")
     if not isinstance(raw_config, dict) or not raw_config:
         fail(
-            '缺少插件配置，例如 config = { preset = "lenovo-legion", engine = "qemu-next" }'
+            '缺少插件配置，例如 config = { preset = "lenovo-legion", engine = "kiln-qemu" }'
         )
 
     user_cfg = validate_user_config(raw_config)
@@ -1672,8 +1672,8 @@ def main() -> None:
                 "或显式提供 smbios/acpi/pci/disks 配置"
             )
 
-    engine = user_cfg.get("engine", "qemu-next")
-    is_qemu_next = engine == "qemu-next"
+    engine = user_cfg.get("engine", "kiln-qemu")
+    is_kiln_qemu = engine == "kiln-qemu"
 
     plan = data["plan"]
     host = data.get("host") or {}
@@ -1702,19 +1702,19 @@ def main() -> None:
         if section in user_cfg:
             profile[section] = merge_dict(profile[section], user_cfg[section])
 
-    skipped_next: list[str] = []
+    skipped_options: list[str] = []
     args = plan["qemu"]["args"]
 
-    apply_smbios(args, profile["smbios"], plugin_name, is_qemu_next, skipped_next)
-    apply_machine_and_acpi(plan, profile["acpi"], profile["pci"], plugin_name, battery_asset, assets_dir, is_qemu_next, skipped_next)
+    apply_smbios(args, profile["smbios"], plugin_name, is_kiln_qemu, skipped_options)
+    apply_machine_and_acpi(plan, profile["acpi"], profile["pci"], plugin_name, battery_asset, assets_dir, is_kiln_qemu, skipped_options)
     apply_fwcfg(args, profile["smbios"], profile["acpi"], plugin_name)
-    apply_devices(args, profile["pci"], profile["disks"], plugin_name, tmpl, deriver, is_qemu_next, skipped_next)
+    apply_devices(args, profile["pci"], profile["disks"], plugin_name, tmpl, deriver, is_kiln_qemu, skipped_options)
     apply_cpu(args, profile["cpu"], host, warnings)
 
-    if skipped_next:
+    if skipped_options:
         warnings.append(
-            "当前 engine = \"stock\"，已跳过仅 qemu-next 支持的扩展参数："
-            + "、".join(skipped_next)
+            "当前 engine = \"stock\"，已跳过仅 kiln-qemu 支持的扩展参数："
+            + "、".join(skipped_options)
         )
 
     run_audit(args, profile["audit"], tmpl, deriver, warnings)

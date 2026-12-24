@@ -85,6 +85,6 @@
     }
   ],
   "notes": [
-    "warn plugin.warning: 当前 engine = \"stock\"，已跳过仅 qemu-next 支持的扩展参数：smbios.chassis.chassis_type (chassis-type)、smbios.memory.form_factor (form_factor)、smbios.memory.mem_type (mem_type)、acpi.oem_creator_id (x-oem-creator-id)、acpi.hide_fwcfg (x-fwcfg-acpi=off)、acpi.hide_waet (x-acpi-waet=off)、pci.subvendor_id (x-pci-subvendor-id)、pci.subdevice_id (x-pci-subdevice-id)、pci.root_port (x-id-vendor/device)、pci.xhci (x-id-*)、pci.nic (x-id-subvendor/subdevice)、disks.nvme PCI ID (x-id-*)"
+    "warn plugin.warning: 当前 engine = \"stock\"，已跳过仅 kiln-qemu 支持的扩展参数：smbios.chassis.chassis_type (chassis-type)、smbios.memory.form_factor (form_factor)、smbios.memory.mem_type (mem_type)、acpi.oem_creator_id (x-oem-creator-id)、acpi.hide_fwcfg (x-fwcfg-acpi=off)、acpi.hide_waet (x-acpi-waet=off)、pci.subvendor_id (x-pci-subvendor-id)、pci.subdevice_id (x-pci-subdevice-id)、pci.root_port (x-id-vendor/device)、pci.xhci (x-id-*)、pci.nic (x-id-subvendor/subdevice)、disks.nvme PCI ID (x-id-*)"
   ]
 }

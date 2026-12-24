@@ -31,4 +31,4 @@ seed = "1111111111111111111111111111111111111111111111111111111111111111"
 
 [[plugin]]
 name = "hardware-profile"
-config = { preset = "lenovo-legion", engine = "qemu-next" }
+config = { preset = "lenovo-legion", engine = "kiln-qemu" }

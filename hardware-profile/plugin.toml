@@ -1,5 +1,5 @@
 name = "hardware-profile"
-version = "1.2.1"
+version = "1.2.2"
 plan_version = 2
 entry = "hardware-profile.py"
 timeout_ms = 5000
