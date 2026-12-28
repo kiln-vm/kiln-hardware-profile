@@ -43,22 +43,24 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 
 | | |
 | :--- | :--- |
-| 版本 | `v1.2.2`（`hardware-profile/plugin.toml`） |
+| 版本 | `v1.3.0`（`hardware-profile/plugin.toml`） |
 | 类型 | Kiln 计划插件，`plan_version = 2`，`timeout_ms = 5000` |
 | 语言 | Python 3.10+，只用标准库（`hardware-profile/hardware-profile.py`） |
 | 平台 | Linux 上的 Kiln，x86_64 `q35` 客户机 |
 | 配套 | `engine = "kiln-qemu"` 用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 补丁 `0002`–`0004`；`engine = "stock"` 用上游 QEMU；[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 读取 `-fw_cfg` 键 |
-| 验证基线 | Kiln `v0.9.3` + kiln-qemu + kiln-ovmf `v1.1.0`（见 [ROADMAP.md](ROADMAP.md)），10/10 个测试用例通过 |
+| 验证基线 | Kiln `v0.9.3` + kiln-qemu `v1.1.4` + kiln-ovmf `v1.1.0`（见 [ROADMAP.md](ROADMAP.md)），11/11 个测试用例通过 |
 | 许可证 | [Apache-2.0](LICENSE) |
 
 ## 功能特性
 
 ### 身份层
 
-- **SMBIOS Type 0、1、2、3、4、11、17。** 新增 Type 0（BIOS 厂商、版本、日期、release、`vm=off`）；把厂商、产品、
-  版本、SKU、系列和序列号合并进 Kiln 自己的 Type 1/2/3；新增 Type 4（插槽、CPU 厂商与型号、频率、
-  `processor-family`）、Type 11 OEM 字符串和 Type 17 内存。`engine = "kiln-qemu"` 时还会写入 `chassis-type`
-  （笔记本预设为 10，台式机预设为 3）以及 Type 17 的 `form_factor`（13 = SODIMM，9 = DIMM）和 `mem_type=34`（DDR5）。
+- **SMBIOS Type 0、1、2、3、4、11、16、17。** 新增 Type 0（BIOS 厂商、版本、日期、release、`vm=off`，用 UEFI 固件
+  启动的虚拟机还有 `uefi=on`）；把厂商、产品、版本、SKU、系列和序列号合并进 Kiln 自己的 Type 1/2/3；新增 Type 4
+  （插槽、CPU 厂商与型号、频率、`processor-family`）、Type 11 OEM 字符串和 Type 17 内存。`engine = "kiln-qemu"`
+  时还会写入 `chassis-type`（笔记本预设为 10，台式机预设为 3）、Type 4 的 `processor-characteristics=auto`
+  （按虚拟机的 CPU 填写处理器特征）、Type 16 的 `error-correction=3`（内存不带纠错）以及 Type 17 的
+  `form_factor`（13 = SODIMM，9 = DIMM）和 `mem_type=34`（DDR5）。
 - **按厂商格式生成序列号。** 整机、主板、机箱序列号沿用预设厂商的格式（例如联想的 `PF4…` / `L1HF…`，
   戴尔主板的 `CN0…-A00`）。设 `preserve_kiln_serials = true` 则保留 Kiln 生成的序列号。
 - **内存与虚拟机大小匹配。** Type 17 料号从 DDR5 料号池中选取，按虚拟机 `-m` 大小分档（8 GiB 以内、16 GiB 以内、
@@ -190,9 +192,10 @@ flowchart TB
   <img alt="层映射：每一层写入的参数，标出需要 kiln-qemu 补丁 0002、0003、0004 的部分" src="docs/images/layer-map-zh-light.svg" width="100%">
 </picture>
 
-带角标的参数只有 kiln-qemu 才有：补丁 `0002` 给 `-smbios` 加了 `chassis-type`、`form_factor` 和 `mem_type`；
-`0003` 给 `-machine` 加了 `x-oem-creator-id`、`x-fwcfg-acpi` 和 `x-acpi-waet`；`0004` 给 PCI 设备加了 `x-id-*`，
-给 q35 加了 `x-pci-subvendor-id` / `x-pci-subdevice-id`。其余都是上游 QEMU 的写法，两种引擎都会写入。
+带角标的参数只有 kiln-qemu 才有：补丁 `0002` 给 `-smbios` 加了 `chassis-type`、`processor-characteristics`、
+`error-correction`、`form_factor`、`mem_type` 等；`0003` 给 `-machine` 加了 `x-oem-creator-id`、`x-fwcfg-acpi`
+和 `x-acpi-waet`；`0004` 给 PCI 设备加了 `x-id-*`，给 q35 加了 `x-pci-subvendor-id` / `x-pci-subdevice-id`。
+其余都是上游 QEMU 的写法，两种引擎都会写入。
 
 ### 一致性审计
 
@@ -209,7 +212,7 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 
 ## 运行效果
 
-以下画面都是 Kiln `v0.9.3` 与本插件 `v1.2.2` 的真实输出（标 `…` 处有删节，长行按终端宽度折行，临时路径替换成了
+以下画面都是 Kiln `v0.9.3` 与本插件 `v1.3.0` 的真实输出（标 `…` 处有删节，长行按终端宽度折行，临时路径替换成了
 安装路径）。
 
 **测试用例**：在仓库根目录运行，每个用例在 Kiln 的插件沙箱里跑两遍。
@@ -217,7 +220,7 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-plugin-test-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/term-plugin-test-light.svg">
-  <img alt="kiln plugin test hardware-profile：10 个通过，0 个失败" src="docs/images/term-plugin-test-light.svg">
+  <img alt="kiln plugin test hardware-profile：11 个通过，0 个失败" src="docs/images/term-plugin-test-light.svg">
 </picture>
 
 **计划预览**：一台使用 `preset = "lenovo-legion"`、`engine = "kiln-qemu"` 的 Windows 虚拟机。`set by plugins` 一节列出
@@ -238,8 +241,8 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
   <img alt="win11 演示虚拟机跳过与启用 hardware-profile 时的计划对比" src="docs/images/before-after-zh-light.svg" width="100%">
 </picture>
 
-**stock 引擎**：`preset = "asus-rog"`、`engine = "stock"`。不写 `chassis-type`、`form_factor`/`mem_type` 和各个
-`x-*` 参数，NVMe 退回 `use-intel-id=on`，并用一条警告列出跳过的内容。
+**stock 引擎**：`preset = "asus-rog"`、`engine = "stock"`。不写 `chassis-type`、`processor-characteristics`、
+`error-correction`、`form_factor`/`mem_type` 和各个 `x-*` 参数，NVMe 退回 `use-intel-id=on`，并用一条警告列出跳过的内容。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-stock-dark.svg">
@@ -262,7 +265,7 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 | :--- | :--- | :--- |
 | [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+（Plan v2、插件选项白名单） | `[[network]] model = "igb"` 需 `v0.9.2`+；已在 `v0.9.3` 上验证 |
 | Python | 宿主机 3.10+ | 只用标准库；通过 `#!/usr/bin/env python3` 启动 |
-| QEMU | 推荐 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu)，默认的 `engine = "kiln-qemu"` 需要它 | `engine = "stock"` 可用上游 QEMU，但会跳过补丁新增的参数 |
+| QEMU | 推荐 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) `v1.1.4` 及以上，默认的 `engine = "kiln-qemu"` 需要它 | 更早的 kiln-qemu 不认识 `processor-characteristics` 和 `error-correction`，虚拟机启动不了；`engine = "stock"` 可用上游 QEMU，但会跳过补丁新增的参数 |
 | 固件 | 推荐 [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0` 及以上 | 读取 `opt/org.kiln/*` 键；设 `acpi.fw_cfg = false` 可不写这些键 |
 | 机型 | x86_64，`q35` | 插件修改 Kiln 的 `machine`、`cpu` 和设备参数 |
 
@@ -277,9 +280,9 @@ Kiln 要求插件目录名与 `plugin.toml` 中的 `name = "hardware-profile"` �
 **从发行包安装**（每个版本附带压缩包和 `SHA256SUMS.txt`）：
 
 ```bash
-gh release download v1.2.2 -R kiln-vm/kiln-hardware-profile
+gh release download v1.3.0 -R kiln-vm/kiln-hardware-profile
 sha256sum -c SHA256SUMS.txt
-tar -xzf kiln-hardware-profile-v1.2.2.tar.gz
+tar -xzf kiln-hardware-profile-v1.3.0.tar.gz
 sudo kiln plugin install ./hardware-profile
 ```
 
@@ -288,7 +291,7 @@ sudo kiln plugin install ./hardware-profile
 ```bash
 git clone https://github.com/kiln-vm/kiln-hardware-profile.git
 cd kiln-hardware-profile
-kiln plugin test hardware-profile          # 10 个用例，不需要 root，也不需要 kilnd
+kiln plugin test hardware-profile          # 11 个用例，不需要 root，也不需要 kilnd
 sudo kiln plugin install hardware-profile  # → /usr/lib/kiln/plugins/hardware-profile
 kiln plugin list                           # 确认 kilnd 接受它
 ```
@@ -379,13 +382,15 @@ strip_hyperv = true
 
 | 字段 | 子字段 | 写成 |
 | :--- | :--- | :--- |
-| `bios` | `vendor`、`version`、`date`、`release`（`"主.次"`）、`uefi`、`vm_off`（预设：`true`） | `-smbios type=0`；`vm=off`、`uefi=on/off` |
+| `bios` | `vendor`、`version`、`date`、`release`（`"主.次"`）、`uefi`（预设：用 UEFI 固件时 `true`）、`vm_off`（预设：`true`） | `-smbios type=0`；`vm=off`、`uefi=on/off` |
 | `system` | `manufacturer`、`product`、`version`、`serial`、`sku`、`family` | 合并进 Kiln 的 `smbios-type1` |
 | `board` | `manufacturer`、`product`、`version`、`serial`、`asset`、`location` | 合并进 `smbios-type2` |
 | `chassis` | `manufacturer`、`version`、`serial`、`asset`、`sku`、`chassis_type`（1–255） | 合并进 `smbios-type3`；`chassis-type` 需 `kiln-qemu` |
 | `cpu` | `socket`、`manufacturer`、`version`、`max_speed`、`current_speed`、`family`、`serial`、`asset`、`part` | `-smbios type=4`（`sock_pfx`、`max-speed`、`current-speed`、`processor-family`） |
+| `cpu`（处理器特征） | `characteristics`（`"auto"` 按虚拟机的 CPU 填写，`"off"` 不写；预设：`"auto"`）；逐项的 `64bit`、`multi_core`、`hw_thread`、`nx`、`virt`、`power_control`（`true` / `false`，优先于 `auto`） | `-smbios type=4` 的 `processor-characteristics` 与 `processor-*`；需 `kiln-qemu` |
 | `oem_strings` | 字符串列表 | `-smbios type=11,value=…` |
-| `memory` | `locator_prefix`、`bank`、`manufacturer`、`part`、`serial`、`asset`、`speed`、`form_factor`、`mem_type` | `-smbios type=17`；`form_factor`/`mem_type` 需 `kiln-qemu` |
+| `memory` | `locator_prefix`、`bank`、`manufacturer`、`part`、`serial`、`asset`、`speed`、`form_factor`、`mem_type`、`total_width`、`data_width`、`type_detail` | `-smbios type=17`；从 `form_factor` 起的五项需 `kiln-qemu` |
+| `memory`（纠错） | `error_correction`（1–7：`3` 无、`5` 单比特 ECC、`6` 多比特 ECC；预设：`3`） | `-smbios type=16,error-correction=…`；需 `kiln-qemu` |
 
 ### `acpi`
 
@@ -441,9 +446,9 @@ ID 写成 `"0x17aa"`（或整数），范围 `0x0001` 到 `0xfffe`。
 | 仓库 | 角色 | 最新版本 | 语言 |
 | :--- | :--- | :--- | :--- |
 | [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.9.3 | Rust |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 个子系统补丁 | v1.1.3 | C |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 个子系统补丁 | v1.1.4 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.2.2 | Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.3.0 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows 客户机身份与一致性检查工具 | v1.2.0 | Go |
 
 ## 文档
@@ -474,6 +479,7 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 | `dell-laptop-battery` | `dell-xps` 自动挂载电池 SSDT |
 | `igb-16g-ram` | `pci.nic.model = "igb"` 与 16 GiB 内存档 |
 | `custom-override-and-cpu` | 显式给出 SMBIOS、ACPI、PCI、`by_id` 磁盘和 CPU 字段的 `custom` 档案 |
+| `preset-smbios-override` | 用自己的值覆盖预设的 `uefi`、处理器特征、内存位宽和纠错类型 |
 | `passthrough-vga-warn` | `cpu.mode = "keep"`；VFIO 直通与虚拟显卡并存时警告 |
 | `brand-mismatch-warn` | 联想厂商配华硕 SubVendor；`hide_hypervisor` 时仍有 `hv-*` |
 | `strict-audit-fail` | `audit.strict = true` 且出现 `QEMU` 字样时失败 |
@@ -487,10 +493,10 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 ```text
 kiln-hardware-profile/
 ├── hardware-profile/              可安装的插件（目录名 = 插件名）
-│   ├── plugin.toml                清单：版本 1.2.2、plan_version 2、超时 5000 ms
+│   ├── plugin.toml                清单：版本 1.3.0、plan_version 2、超时 5000 ms
 │   ├── hardware-profile.py        插件全部代码：目录数据、各层、引擎模式、审计
 │   ├── assets/                    8 个电池 SSDT（.aml）+ README.md
-│   └── tests/                     10 个测试用例（vm.toml、host.json、expect.json）
+│   └── tests/                     11 个测试用例（vm.toml、host.json、expect.json）
 ├── docs/images/                   README 图片（浅色与深色）
 ├── README.md                      English
 ├── README.zh-CN.md                简体中文（本文件）

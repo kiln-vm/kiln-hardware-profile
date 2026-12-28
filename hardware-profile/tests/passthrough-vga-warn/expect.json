@@ -5,7 +5,7 @@
   "args": [
     {
       "id": "hardware-profile:smbios-type0",
-      "after": "-smbios type=0,vendor=LENOVO,version=LPCN52WW,date=06/18/2024,release=1.52,vm=off"
+      "after": "-smbios type=0,vendor=LENOVO,version=LPCN52WW,date=06/18/2024,release=1.52,uefi=on,vm=off"
     },
     {
       "id": "smbios-type1",
@@ -24,11 +24,15 @@
     },
     {
       "id": "hardware-profile:smbios-type4",
-      "after": "-smbios type=4,sock_pfx=FP7r2,manufacturer=Advanced Micro Devices,, Inc.,version=AMD Ryzen 9 7945HX with Radeon Graphics,serial=Unknown,asset=Unknown,part=Unknown,max-speed=5400,current-speed=2500,processor-family=107"
+      "after": "-smbios type=4,sock_pfx=FP7r2,manufacturer=Advanced Micro Devices,, Inc.,version=AMD Ryzen 9 7945HX with Radeon Graphics,serial=Unknown,asset=Unknown,part=Unknown,max-speed=5400,current-speed=2500,processor-family=107,processor-characteristics=auto"
     },
     {
       "id": "hardware-profile:smbios-type11",
       "after": "-smbios type=11,value=Lenovo,value=Legion"
+    },
+    {
+      "id": "hardware-profile:smbios-type16",
+      "after": "-smbios type=16,error-correction=3"
     },
     {
       "id": "hardware-profile:smbios-type17",

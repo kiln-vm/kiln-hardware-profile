@@ -1,0 +1,36 @@
+schema = 2
+name = "win11-override"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "8G"
+
+[identity]
+seed = "6666666666666666666666666666666666666666666666666666666666666666"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+preset = "lenovo-legion"
+engine = "kiln-qemu"
+[plugin.config.smbios.bios]
+uefi = false
+[plugin.config.smbios.cpu]
+characteristics = "off"
+64bit = true
+multi_core = true
+hw_thread = true
+nx = true
+virt = false
+power_control = true
+[plugin.config.smbios.memory]
+total_width = 72
+data_width = 64
+type_detail = 0x2080
+error_correction = 5

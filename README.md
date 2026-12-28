@@ -53,23 +53,25 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
 
 | | |
 | :--- | :--- |
-| Version | `v1.2.2` (`hardware-profile/plugin.toml`) |
+| Version | `v1.3.0` (`hardware-profile/plugin.toml`) |
 | Kind | Kiln plan plugin, `plan_version = 2`, `timeout_ms = 5000` |
 | Language | Python 3.10+, standard library only (`hardware-profile/hardware-profile.py`) |
 | Platform | Kiln on Linux, x86_64 `q35` guests |
 | Pairs with | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) patches `0002`–`0004` for `engine = "kiln-qemu"`; upstream QEMU for `engine = "stock"`; [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) reads the `-fw_cfg` keys |
-| Tested baseline | Kiln `v0.9.3` + kiln-qemu + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 10/10 fixtures |
+| Tested baseline | Kiln `v0.9.3` + kiln-qemu `v1.1.4` + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 11/11 fixtures |
 | License | [Apache-2.0](LICENSE) |
 
 ## Features
 
 ### Identity layers
 
-- **SMBIOS Types 0, 1, 2, 3, 4, 11 and 17.** The plugin adds Type 0 (BIOS vendor, version, date, release, `vm=off`),
-  merges vendor, product, version, SKU, family and serials into Kiln's own Type 1/2/3 entries, and adds Type 4 (socket,
-  CPU manufacturer and version, speeds, `processor-family`), Type 11 OEM strings and Type 17 memory. With
-  `engine = "kiln-qemu"` it also writes `chassis-type` (10 for laptop presets, 3 for desktop presets) and Type 17
-  `form_factor` (13 = SODIMM, 9 = DIMM) and `mem_type=34` (DDR5).
+- **SMBIOS Types 0, 1, 2, 3, 4, 11, 16 and 17.** The plugin adds Type 0 (BIOS vendor, version, date, release,
+  `vm=off`, and `uefi=on` for a VM that boots UEFI firmware), merges vendor, product, version, SKU, family and serials
+  into Kiln's own Type 1/2/3 entries, and adds Type 4 (socket, CPU manufacturer and version, speeds,
+  `processor-family`), Type 11 OEM strings and Type 17 memory. With `engine = "kiln-qemu"` it also writes
+  `chassis-type` (10 for laptop presets, 3 for desktop presets), Type 4 `processor-characteristics=auto` (from the CPU
+  the VM gets), Type 16 `error-correction=3` (memory without error correction) and Type 17 `form_factor`
+  (13 = SODIMM, 9 = DIMM) and `mem_type=34` (DDR5).
 - **Vendor-style serials.** System, board and chassis serials follow the pattern of the preset's vendor (for example
   `PF4…` / `L1HF…` for Lenovo, `CN0…-A00` boards for Dell). Set `preserve_kiln_serials = true` to keep the serials
   Kiln generated instead.
@@ -212,10 +214,10 @@ Models and boards are chosen per host CPU vendor (AMD or Intel lists). The batte
   <img alt="Layer map: options written per layer, marking those that need kiln-qemu patches 0002, 0003 and 0004" src="docs/images/layer-map-light.svg" width="100%">
 </picture>
 
-Options with a badge exist only in kiln-qemu: patch `0002` adds `chassis-type`, `form_factor` and `mem_type` to
-`-smbios`; `0003` adds `x-oem-creator-id`, `x-fwcfg-acpi` and `x-acpi-waet` to `-machine`; `0004` adds `x-id-*` on PCI
-devices and `x-pci-subvendor-id` / `x-pci-subdevice-id` on q35. Everything else is upstream QEMU syntax and is written
-with either engine.
+Options with a badge exist only in kiln-qemu: patch `0002` adds `chassis-type`, `processor-characteristics`,
+`error-correction`, `form_factor`, `mem_type` and more to `-smbios`; `0003` adds `x-oem-creator-id`, `x-fwcfg-acpi`
+and `x-acpi-waet` to `-machine`; `0004` adds `x-id-*` on PCI devices and `x-pci-subvendor-id` / `x-pci-subdevice-id` on
+q35. Everything else is upstream QEMU syntax and is written with either engine.
 
 ### Coherence audit
 
@@ -233,7 +235,7 @@ next to Kiln's virtual VGA. The plugin's messages are written in Chinese.
 
 ## In action
 
-All pictures below are real output from Kiln `v0.9.3` and this plugin `v1.2.2` (lines cut where marked `…`, long
+All pictures below are real output from Kiln `v0.9.3` and this plugin `v1.3.0` (lines cut where marked `…`, long
 lines wrapped at the terminal width, scratch paths replaced with the installed paths).
 
 **Fixture tests**: run from the repository root; every case runs twice in Kiln's plugin sandbox.
@@ -241,7 +243,7 @@ lines wrapped at the terminal width, scratch paths replaced with the installed p
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-plugin-test-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/term-plugin-test-light.svg">
-  <img alt="kiln plugin test hardware-profile: 10 passed, 0 failed" src="docs/images/term-plugin-test-light.svg">
+  <img alt="kiln plugin test hardware-profile: 11 passed, 0 failed" src="docs/images/term-plugin-test-light.svg">
 </picture>
 
 **Plan preview** of a Windows VM with `preset = "lenovo-legion"`, `engine = "kiln-qemu"`. The `set by plugins`
@@ -263,8 +265,8 @@ The same VM with `kiln plan win11 --skip-plugin hardware-profile` and without:
   <img alt="The win11 demo VM plan with hardware-profile skipped and applied, side by side" src="docs/images/before-after-light.svg" width="100%">
 </picture>
 
-**Stock engine**: `preset = "asus-rog"`, `engine = "stock"`. `chassis-type`, `form_factor`/`mem_type` and the
-`x-*` options are not written, NVMe falls back to `use-intel-id=on`, and one warning lists what was skipped.
+**Stock engine**: `preset = "asus-rog"`, `engine = "stock"`. `chassis-type`, `processor-characteristics`,
+`error-correction`, `form_factor`/`mem_type` and the `x-*` options are not written, NVMe falls back to `use-intel-id=on`, and one warning lists what was skipped.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-stock-dark.svg">
@@ -288,7 +290,7 @@ and a Lenovo manufacturer with the ASUS SubVendor `0x1043`); the second sets `au
 | :--- | :--- | :--- |
 | [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+ (Plan v2, plugin option whitelist) | `v0.9.2`+ for `[[network]] model = "igb"`; tested with `v0.9.3` |
 | Python | 3.10+ on the host | standard library only; started via `#!/usr/bin/env python3` |
-| QEMU | recommended: [kiln-qemu](https://github.com/kiln-vm/kiln-qemu), required for `engine = "kiln-qemu"` (the default) | upstream QEMU works with `engine = "stock"`, which skips the patched options |
+| QEMU | recommended: [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) `v1.1.4`+, required for `engine = "kiln-qemu"` (the default) | older kiln-qemu versions reject `processor-characteristics` and `error-correction`, so the VM does not start; upstream QEMU works with `engine = "stock"`, which skips the patched options |
 | Firmware | recommended: [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0`+ | reads the `opt/org.kiln/*` keys; set `acpi.fw_cfg = false` to omit them |
 | Machine | x86_64, `q35` | the plugin edits Kiln's `machine`, `cpu` and device arguments |
 
@@ -303,9 +305,9 @@ plugin is the `hardware-profile/` subdirectory.
 **From a release** (each release ships a tarball and `SHA256SUMS.txt`):
 
 ```bash
-gh release download v1.2.2 -R kiln-vm/kiln-hardware-profile
+gh release download v1.3.0 -R kiln-vm/kiln-hardware-profile
 sha256sum -c SHA256SUMS.txt
-tar -xzf kiln-hardware-profile-v1.2.2.tar.gz
+tar -xzf kiln-hardware-profile-v1.3.0.tar.gz
 sudo kiln plugin install ./hardware-profile
 ```
 
@@ -314,7 +316,7 @@ sudo kiln plugin install ./hardware-profile
 ```bash
 git clone https://github.com/kiln-vm/kiln-hardware-profile.git
 cd kiln-hardware-profile
-kiln plugin test hardware-profile          # 10 fixtures, no root and no kilnd needed
+kiln plugin test hardware-profile          # 11 fixtures, no root and no kilnd needed
 sudo kiln plugin install hardware-profile  # → /usr/lib/kiln/plugins/hardware-profile
 kiln plugin list                           # check that kilnd accepts it
 ```
@@ -405,13 +407,15 @@ a named preset (or `auto`) uses; in `custom` mode a section has no effect unless
 
 | Key | Fields | Written as |
 | :--- | :--- | :--- |
-| `bios` | `vendor`, `version`, `date`, `release` (`"major.minor"`), `uefi`, `vm_off` (preset: `true`) | `-smbios type=0`; `vm=off`, `uefi=on/off` |
+| `bios` | `vendor`, `version`, `date`, `release` (`"major.minor"`), `uefi` (preset: `true` with UEFI firmware), `vm_off` (preset: `true`) | `-smbios type=0`; `vm=off`, `uefi=on/off` |
 | `system` | `manufacturer`, `product`, `version`, `serial`, `sku`, `family` | merged into Kiln's `smbios-type1` |
 | `board` | `manufacturer`, `product`, `version`, `serial`, `asset`, `location` | merged into `smbios-type2` |
 | `chassis` | `manufacturer`, `version`, `serial`, `asset`, `sku`, `chassis_type` (1–255) | merged into `smbios-type3`; `chassis-type` needs `kiln-qemu` |
 | `cpu` | `socket`, `manufacturer`, `version`, `max_speed`, `current_speed`, `family`, `serial`, `asset`, `part` | `-smbios type=4` (`sock_pfx`, `max-speed`, `current-speed`, `processor-family`) |
+| `cpu` (characteristics) | `characteristics` (`"auto"`: from the VM's CPU, `"off"`: not written; preset: `"auto"`); one by one `64bit`, `multi_core`, `hw_thread`, `nx`, `virt`, `power_control` (`true` / `false`, win over `auto`) | `processor-characteristics` and `processor-*` on `-smbios type=4`; need `kiln-qemu` |
 | `oem_strings` | list of strings | `-smbios type=11,value=…` |
-| `memory` | `locator_prefix`, `bank`, `manufacturer`, `part`, `serial`, `asset`, `speed`, `form_factor`, `mem_type` | `-smbios type=17`; `form_factor`/`mem_type` need `kiln-qemu` |
+| `memory` | `locator_prefix`, `bank`, `manufacturer`, `part`, `serial`, `asset`, `speed`, `form_factor`, `mem_type`, `total_width`, `data_width`, `type_detail` | `-smbios type=17`; the five from `form_factor` on need `kiln-qemu` |
+| `memory` (error correction) | `error_correction` (1–7: `3` none, `5` single-bit ECC, `6` multi-bit ECC; preset: `3`) | `-smbios type=16,error-correction=…`; needs `kiln-qemu` |
 
 ### `acpi`
 
@@ -467,9 +471,9 @@ IDs are written as `"0x17aa"` (or an integer) between `0x0001` and `0xfffe`.
 | Repository | Role | Latest | Language |
 | :--- | :--- | :--- | :--- |
 | [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 subsystem patches | v1.1.3 | C |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 5 subsystem patches | v1.1.4 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.2.2 | Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.3.0 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go |
 
 ## Documentation
@@ -502,6 +506,7 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 | `dell-laptop-battery` | `dell-xps` with its automatic battery SSDT |
 | `igb-16g-ram` | `pci.nic.model = "igb"` and the 16 GiB memory tier |
 | `custom-override-and-cpu` | `custom` profile with explicit SMBIOS, ACPI, PCI, `by_id` disk and CPU keys |
+| `preset-smbios-override` | your own values replace the preset's `uefi`, processor characteristics, memory widths and error correction |
 | `passthrough-vga-warn` | `cpu.mode = "keep"`; VFIO passthrough next to a virtual VGA warns |
 | `brand-mismatch-warn` | Lenovo manufacturer with ASUS SubVendor; `hide_hypervisor` with `hv-*` left |
 | `strict-audit-fail` | `audit.strict = true` with a `QEMU` string fails |
@@ -515,10 +520,10 @@ The pictures in `docs/images/` are generated by `tools/readme-art/kiln-hardware-
 ```text
 kiln-hardware-profile/
 ├── hardware-profile/              installable plugin (directory name = plugin name)
-│   ├── plugin.toml                manifest: version 1.2.2, plan_version 2, timeout 5000 ms
+│   ├── plugin.toml                manifest: version 1.3.0, plan_version 2, timeout 5000 ms
 │   ├── hardware-profile.py        the whole plugin: catalogues, layers, engine modes, audit
 │   ├── assets/                    8 battery SSDTs (.aml) + README.md
-│   └── tests/                     10 fixtures (vm.toml, host.json, expect.json)
+│   └── tests/                     11 fixtures (vm.toml, host.json, expect.json)
 ├── docs/images/                   README pictures (light and dark)
 ├── README.md                      English (this file)
 ├── README.zh-CN.md                简体中文

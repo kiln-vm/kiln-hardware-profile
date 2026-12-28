@@ -24,11 +24,15 @@
     },
     {
       "id": "hardware-profile:smbios-type4",
-      "after": "-smbios type=4,sock_pfx=FP7r2,manufacturer=Advanced Micro Devices,, Inc.,version=AMD Ryzen 7 7745HX with Radeon Graphics,serial=Unknown,asset=Unknown,part=Unknown,max-speed=5100,current-speed=3600,processor-family=107"
+      "after": "-smbios type=4,sock_pfx=FP7r2,manufacturer=Advanced Micro Devices,, Inc.,version=AMD Ryzen 7 7745HX with Radeon Graphics,serial=Unknown,asset=Unknown,part=Unknown,max-speed=5100,current-speed=3600,processor-family=107,processor-characteristics=auto"
     },
     {
       "id": "hardware-profile:smbios-type11",
       "after": "-smbios type=11,value=Dell System,value=1[0C4D]"
+    },
+    {
+      "id": "hardware-profile:smbios-type16",
+      "after": "-smbios type=16,error-correction=3"
     },
     {
       "id": "hardware-profile:smbios-type17",

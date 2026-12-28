@@ -274,6 +274,16 @@ VIRT_PCI_VENDORS = {"0x1af4", "0x1b36", "0x1234"}
 VIRT_MAC_OUIS = {"52:54:00", "00:0c:29", "00:50:56", "08:00:27", "00:15:5d"}
 NIC_DRIVERS = {"e1000e", "e1000", "igb", "virtio-net-pci", "rtl8139", "vmxnet3"}
 
+# config.smbios.cpu switches -> kiln-qemu's -smbios type=4 options
+CPU_CHARACTERISTICS = {
+    "64bit": "processor-64bit",
+    "multi_core": "processor-multi-core",
+    "hw_thread": "processor-hw-thread",
+    "nx": "processor-nx",
+    "virt": "processor-virt",
+    "power_control": "processor-power-control",
+}
+
 ALPHANUM = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789"
 ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 DIGITS = "0123456789"
@@ -558,6 +568,14 @@ def plan_memory_mib(plan: dict) -> int:
     return 8192
 
 
+def plan_boots_uefi(plan: dict) -> bool:
+    """Kiln passes the UEFI firmware as the machine's first flash device."""
+    for a in (plan.get("qemu") or {}).get("args") or []:
+        if a.get("flag") == "-machine":
+            return get_opt(split_opts(a.get("value") or ""), "pflash0") is not None
+    return False
+
+
 def memory_tier_for_mib(mib: int) -> str:
     if mib <= 8192:
         return "8g"
@@ -629,7 +647,7 @@ def build_preset_profile(
             "current_speed": cp["cur_speed"],
             "family": cp["family"],
         }
-    cpu_info.update({"serial": "Unknown", "asset": "Unknown", "part": "Unknown"})
+    cpu_info.update({"serial": "Unknown", "asset": "Unknown", "part": "Unknown", "characteristics": "auto"})
 
     if is_intel:
         rp_vid = "0x8086"
@@ -653,6 +671,7 @@ def build_preset_profile(
                 "date": rel["date"],
                 "release": rel["release"],
                 "vm_off": True,
+                **({"uefi": True} if plan_boots_uefi(plan) else {}),
             },
             "system": {
                 "manufacturer": tmpl["sys_mfr"],
@@ -686,6 +705,7 @@ def build_preset_profile(
                 "speed": mp["speed"],
                 "form_factor": 13 if is_laptop else 9,
                 "mem_type": 34,
+                "error_correction": 3,
             },
         },
         "acpi": {
@@ -820,7 +840,8 @@ def validate_user_config(config: dict) -> dict:
             cp = sb_in["cpu"]
             check_keys(
                 cp,
-                {"socket", "manufacturer", "version", "max_speed", "current_speed", "family", "serial", "asset", "part"},
+                {"socket", "manufacturer", "version", "max_speed", "current_speed", "family", "serial", "asset", "part",
+                 "characteristics", *CPU_CHARACTERISTICS},
                 "config.smbios.cpu",
             )
             cpo: dict = {}
@@ -833,6 +854,13 @@ def validate_user_config(config: dict) -> dict:
                 cpo["current_speed"] = check_int(cp["current_speed"], "config.smbios.cpu.current_speed", 100, 10000)
             if "family" in cp:
                 cpo["family"] = check_int(cp["family"], "config.smbios.cpu.family", 1, 65535)
+            if "characteristics" in cp:
+                if cp["characteristics"] not in ("auto", "off"):
+                    fail('config.smbios.cpu.characteristics 只能是 "auto" 或 "off"')
+                cpo["characteristics"] = cp["characteristics"]
+            for k in CPU_CHARACTERISTICS:
+                if k in cp:
+                    cpo[k] = check_bool(cp[k], f"config.smbios.cpu.{k}")
             sb_out["cpu"] = cpo
         if "oem_strings" in sb_in:
             arr = sb_in["oem_strings"]
@@ -845,7 +873,8 @@ def validate_user_config(config: dict) -> dict:
             mm = sb_in["memory"]
             check_keys(
                 mm,
-                {"locator_prefix", "bank", "manufacturer", "part", "serial", "asset", "speed", "form_factor", "mem_type"},
+                {"locator_prefix", "bank", "manufacturer", "part", "serial", "asset", "speed", "form_factor", "mem_type",
+                 "total_width", "data_width", "type_detail", "error_correction"},
                 "config.smbios.memory",
             )
             mmo: dict = {}
@@ -858,6 +887,13 @@ def validate_user_config(config: dict) -> dict:
                 mmo["form_factor"] = check_int(mm["form_factor"], "config.smbios.memory.form_factor", 1, 255)
             if "mem_type" in mm:
                 mmo["mem_type"] = check_int(mm["mem_type"], "config.smbios.memory.mem_type", 1, 255)
+            for k in ("total_width", "data_width", "type_detail"):
+                if k in mm:
+                    mmo[k] = check_int(mm[k], f"config.smbios.memory.{k}", 1, 65535)
+            if "error_correction" in mm:
+                mmo["error_correction"] = check_int(
+                    mm["error_correction"], "config.smbios.memory.error_correction", 1, 7
+                )
             sb_out["memory"] = mmo
         out["smbios"] = sb_out
 
@@ -1090,6 +1126,17 @@ def apply_smbios(args: list[dict], smbios: dict, plugin_name: str, is_kiln_qemu:
         t4.append(("current-speed", str(cp["current_speed"])))
     if "family" in cp:
         t4.append(("processor-family", str(cp["family"])))
+    t4_ext: list[tuple[str, str, str]] = []
+    if cp.get("characteristics") == "auto":
+        t4_ext.append(("characteristics", "processor-characteristics", "auto"))
+    for k, opt in CPU_CHARACTERISTICS.items():
+        if k in cp:
+            t4_ext.append((k, opt, "on" if cp[k] else "off"))
+    for k, opt, val in t4_ext:
+        if is_kiln_qemu:
+            t4.append((opt, val))
+        else:
+            skipped_options.append(f"smbios.cpu.{k} ({opt})")
     upsert_smbios(None, f"{plugin_name}:smbios-type4", 4, t4)
 
     # Type 11: OEM Strings
@@ -1098,8 +1145,16 @@ def apply_smbios(args: list[dict], smbios: dict, plugin_name: str, is_kiln_qemu:
         t11 = [("value", s) for s in oem_strings]
         upsert_smbios(None, f"{plugin_name}:smbios-type11", 11, t11)
 
-    # Type 17: Memory
+    # Type 16: Memory error correction
     mm = smbios.get("memory") or {}
+    if "error_correction" in mm:
+        if is_kiln_qemu:
+            t16 = [("error-correction", str(mm["error_correction"]))]
+            upsert_smbios(None, f"{plugin_name}:smbios-type16", 16, t16)
+        else:
+            skipped_options.append("smbios.memory.error_correction (error-correction)")
+
+    # Type 17: Memory
     t17: list[tuple[str, str]] = []
     if "locator_prefix" in mm:
         t17.append(("loc_pfx", mm["locator_prefix"]))
@@ -1108,16 +1163,12 @@ def apply_smbios(args: list[dict], smbios: dict, plugin_name: str, is_kiln_qemu:
             t17.append((k, mm[k]))
     if "speed" in mm:
         t17.append(("speed", str(mm["speed"])))
-    if "form_factor" in mm:
-        if is_kiln_qemu:
-            t17.append(("form_factor", str(mm["form_factor"])))
-        else:
-            skipped_options.append("smbios.memory.form_factor (form_factor)")
-    if "mem_type" in mm:
-        if is_kiln_qemu:
-            t17.append(("mem_type", str(mm["mem_type"])))
-        else:
-            skipped_options.append("smbios.memory.mem_type (mem_type)")
+    for k in ("form_factor", "mem_type", "total_width", "data_width", "type_detail"):
+        if k in mm:
+            if is_kiln_qemu:
+                t17.append((k, str(mm[k])))
+            else:
+                skipped_options.append(f"smbios.memory.{k} ({k})")
     upsert_smbios(None, f"{plugin_name}:smbios-type17", 17, t17)
 
 
