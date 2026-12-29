@@ -40,7 +40,7 @@ the result with a built-in coherence audit.
 > firmware, add [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) for a coherent OEM hardware
 > identity, and check the result inside Windows with [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check). Each
 > part also works on its own with stock QEMU and OVMF, but only together does one identity reach
-> SMBIOS, ACPI, PCI and the firmware: kiln-qemu patches 0002–0004 add the QEMU options
+> SMBIOS, ACPI, PCI and the firmware: kiln-qemu patch 0002 adds the QEMU options
 > kiln-hardware-profile writes, and kiln-ovmf applies the identity to the tables the firmware
 > builds itself.
 
@@ -57,8 +57,8 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
 | Kind | Kiln plan plugin, `plan_version = 2`, `timeout_ms = 5000` |
 | Language | Python 3.10+, standard library only (`hardware-profile/hardware-profile.py`) |
 | Platform | Kiln on Linux, x86_64 `q35` guests |
-| Pairs with | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) patches `0002`–`0004` for `engine = "kiln-qemu"`, plus `0006` and `0007` for `virtualization`; upstream QEMU for `engine = "stock"`; [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) reads the `-fw_cfg` keys |
-| Tested baseline | Kiln `v0.9.3` + kiln-qemu `v1.2.0` + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 20/20 fixtures |
+| Pairs with | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) patch `0002` for `engine = "kiln-qemu"`, plus `0004` for `virtualization`; upstream QEMU for `engine = "stock"`; [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) reads the `-fw_cfg` keys |
+| Tested baseline | Kiln `v0.9.3` + kiln-qemu `v1.2.1` + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 20/20 fixtures |
 | License | [Apache-2.0](LICENSE) |
 
 ## Features
@@ -151,7 +151,7 @@ Limits:
 ### Engines and safety
 
 - **Two engine modes.** `engine = "kiln-qemu"` (default) writes every option, including those added by kiln-qemu
-  patches `0002`–`0004`, and by `0006` and `0007` when `virtualization` is set. `engine = "stock"` writes only options
+  patch `0002`, and by `0004` when `virtualization` is set. `engine = "stock"` writes only options
   upstream QEMU understands, falls back to `use-intel-id=on` for NVMe, and names every skipped option in one warning. The
   [layer map](#layer-map) shows which is which.
 - **Strict input checking.** Unknown keys, non-ASCII or path-like strings, over-long ACPI IDs (6/8/4 bytes), IDs
@@ -244,10 +244,10 @@ Models and boards are chosen per host CPU vendor (AMD or Intel lists). The batte
 </picture>
 
 Options with a badge exist only in kiln-qemu: patch `0002` adds `chassis-type`, `processor-characteristics`,
-`error-correction`, `form_factor`, `mem_type` and more to `-smbios`; `0003` adds `x-oem-creator-id`, `x-fwcfg-acpi`
-and `x-acpi-waet` to `-machine`; `0004` adds `x-id-*` on PCI devices and `x-pci-subvendor-id` / `x-pci-subdevice-id` on
-q35; `0006` adds `x-slot-alias` to `amd-iommu`; `0007` adds `x-svm-asids` to `-cpu`. Everything else is upstream QEMU
-syntax and is written with either engine.
+`error-correction`, `form_factor`, `mem_type` and more to `-smbios`, `x-oem-creator-id`, `x-fwcfg-acpi` and
+`x-acpi-waet` to `-machine`, `x-id-*` to PCI devices, and `x-pci-subvendor-id` / `x-pci-subdevice-id` to q35; `0004`
+adds `x-slot-alias` to `amd-iommu` and `x-svm-asids` to `-cpu`. These are the patch numbers since kiln-qemu `v1.2.1`.
+Everything else is upstream QEMU syntax and is written with either engine.
 
 ### Coherence audit
 
@@ -533,7 +533,7 @@ the VM does not start.
 | Repository | Role | Latest | Language |
 | :--- | :--- | :--- | :--- |
 | [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + patches by subsystem | v1.2.0 | C |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + patches by category | v1.2.1 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python |
 | [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.4.0 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go |

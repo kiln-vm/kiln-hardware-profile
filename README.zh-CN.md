@@ -33,7 +33,7 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 它面向希望虚拟机各处硬件描述彼此对得上、又不想手写几十个 QEMU 参数的 Kiln 用户，最后还会用内置的一致性审计检查结果。
 
 > [!TIP]
-> **推荐搭配：完整的 kiln-vm 组件。** 用 [Kiln](https://github.com/kiln-vm/kiln) 管理虚拟机，用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 作为 QEMU、[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 作为 UEFI 固件，加上 [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) 生成一致的 OEM 硬件身份，最后在 Windows 里用 [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) 核对。各组件也能单独搭配原版 QEMU 和 OVMF 使用，但只有整套配合，同一份身份才能贯穿 SMBIOS、ACPI、PCI 和固件：kiln-qemu 的 0002–0004 补丁提供 kiln-hardware-profile 写入的 QEMU 参数，kiln-ovmf 把身份写进固件自己生成的表。
+> **推荐搭配：完整的 kiln-vm 组件。** 用 [Kiln](https://github.com/kiln-vm/kiln) 管理虚拟机，用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 作为 QEMU、[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 作为 UEFI 固件，加上 [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) 生成一致的 OEM 硬件身份，最后在 Windows 里用 [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) 核对。各组件也能单独搭配原版 QEMU 和 OVMF 使用，但只有整套配合，同一份身份才能贯穿 SMBIOS、ACPI、PCI 和固件：kiln-qemu 的 0002 补丁提供 kiln-hardware-profile 写入的 QEMU 参数，kiln-ovmf 把身份写进固件自己生成的表。
 
 ## 概览
 
@@ -47,8 +47,8 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 | 类型 | Kiln 计划插件，`plan_version = 2`，`timeout_ms = 5000` |
 | 语言 | Python 3.10+，只用标准库（`hardware-profile/hardware-profile.py`） |
 | 平台 | Linux 上的 Kiln，x86_64 `q35` 客户机 |
-| 配套 | `engine = "kiln-qemu"` 用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 补丁 `0002`–`0004`，`virtualization` 另用 `0006`、`0007`；`engine = "stock"` 用上游 QEMU；[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 读取 `-fw_cfg` 键 |
-| 验证基线 | Kiln `v0.9.3` + kiln-qemu `v1.2.0` + kiln-ovmf `v1.1.0`（见 [ROADMAP.md](ROADMAP.md)），20/20 个测试用例通过 |
+| 配套 | `engine = "kiln-qemu"` 用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 补丁 `0002`，`virtualization` 另用 `0004`；`engine = "stock"` 用上游 QEMU；[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 读取 `-fw_cfg` 键 |
+| 验证基线 | Kiln `v0.9.3` + kiln-qemu `v1.2.1` + kiln-ovmf `v1.1.0`（见 [ROADMAP.md](ROADMAP.md)），20/20 个测试用例通过 |
 | 许可证 | [Apache-2.0](LICENSE) |
 
 ## 功能特性
@@ -125,8 +125,8 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 
 ### 引擎与安全
 
-- **两种引擎模式。** `engine = "kiln-qemu"`（默认）写入全部参数，包括 kiln-qemu 补丁 `0002`–`0004` 新增的参数；
-  写了 `virtualization` 时还有 `0006`、`0007` 的。
+- **两种引擎模式。** `engine = "kiln-qemu"`（默认）写入全部参数，包括 kiln-qemu 补丁 `0002` 新增的参数；
+  写了 `virtualization` 时还有 `0004` 的。
   `engine = "stock"` 只写上游 QEMU 认识的参数，NVMe 退回 `use-intel-id=on`，并在一条警告里列出所有跳过的参数。
   哪些参数属于哪一类见[层映射](#层映射)。
 - **严格的输入检查。** 未知字段、非 ASCII 或类似路径的字符串、超长的 ACPI ID（6/8/4 字节）、超出
@@ -215,9 +215,9 @@ flowchart TB
 </picture>
 
 带角标的参数只有 kiln-qemu 才有：补丁 `0002` 给 `-smbios` 加了 `chassis-type`、`processor-characteristics`、
-`error-correction`、`form_factor`、`mem_type` 等；`0003` 给 `-machine` 加了 `x-oem-creator-id`、`x-fwcfg-acpi`
-和 `x-acpi-waet`；`0004` 给 PCI 设备加了 `x-id-*`，给 q35 加了 `x-pci-subvendor-id` / `x-pci-subdevice-id`；
-`0006` 给 `amd-iommu` 加了 `x-slot-alias`；`0007` 给 `-cpu` 加了 `x-svm-asids`。
+`error-correction`、`form_factor`、`mem_type` 等，给 `-machine` 加了 `x-oem-creator-id`、`x-fwcfg-acpi` 和
+`x-acpi-waet`，给 PCI 设备加了 `x-id-*`，给 q35 加了 `x-pci-subvendor-id` / `x-pci-subdevice-id`；
+`0004` 给 `amd-iommu` 加了 `x-slot-alias`，给 `-cpu` 加了 `x-svm-asids`。这里用的是 kiln-qemu `v1.2.1` 起的补丁编号。
 其余都是上游 QEMU 的写法，两种引擎都会写入。
 
 ### 一致性审计
@@ -500,7 +500,7 @@ net0 = { vendor_id = "0x8086", device_id = "0x15fa" }
 | 仓库 | 角色 | 最新版本 | 语言 |
 | :--- | :--- | :--- | :--- |
 | [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.9.3 | Rust |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 按子系统划分的补丁 | v1.2.0 | C |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 按类别划分的补丁 | v1.2.1 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python |
 | [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.4.0 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows 客户机身份与一致性检查工具 | v1.2.0 | Go |
