@@ -47,5 +47,13 @@
 
 ## 4. 部署运维注意
 
-- 通过 systemd 运行 root `kilnd` 并启用插件时，需在 `kilnd.service` 中放行插件断网沙箱所需的 `CAP_SYS_ADMIN`、`RestrictNamespaces=net` 与 `SystemCallFilter=unshare`。
+- 通过 systemd 运行 root `kilnd` 并启用插件时，`kilnd.service` 要放行插件的断网沙箱。Kiln `v0.10.0` 起自带的单元已经放行；更早的版本用 `sudo systemctl edit kilnd` 加上下面几行，升级后删掉：
+
+  ```ini
+  [Service]
+  CapabilityBoundingSet=CAP_SYS_ADMIN
+  RestrictNamespaces=
+  RestrictNamespaces=net
+  ```
+
 - 日常独显直通保持 `[display] type = "none"`，不额外挂载虚拟显卡、`usb-tablet` 或多余虚拟声卡/光驱。

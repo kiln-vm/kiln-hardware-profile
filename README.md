@@ -318,14 +318,14 @@ and a Lenovo manufacturer with the ASUS SubVendor `0x1043`); the second sets `au
 
 | Component | Version | Notes |
 | :--- | :--- | :--- |
-| [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+ (Plan v2, plugin option whitelist) | `v0.9.2`+ for `[[network]] model = "igb"`; tested with `v0.9.3` |
+| [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+ (Plan v2, plugin option whitelist) | `v0.9.2`+ for `[[network]] model = "igb"`; tested with `v0.10.0` |
 | Python | 3.10+ on the host | standard library only; started via `#!/usr/bin/env python3` |
 | QEMU | recommended: [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) `v1.1.4`+, required for `engine = "kiln-qemu"` (the default) | older kiln-qemu versions reject `processor-characteristics` and `error-correction`, so the VM does not start; `virtualization` needs `v1.2.0`+; upstream QEMU works with `engine = "stock"`, which skips the patched options |
 | Firmware | recommended: [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0`+ | reads the `opt/org.kiln/*` keys; set `acpi.fw_cfg = false` to omit them |
 | Machine | x86_64, `q35` | the plugin edits Kiln's `machine`, `cpu` and device arguments |
 
-When kilnd runs as root under systemd, its unit must allow the plugin sandbox (`CAP_SYS_ADMIN`,
-`RestrictNamespaces=net`, `SystemCallFilter=unshare`); see [ROADMAP.md §4](ROADMAP.md#4-部署运维注意) (Chinese).
+When kilnd runs as root under systemd, its unit must allow the plugin sandbox. The unit shipped with Kiln
+`v0.10.0`+ does; older versions need a drop-in, see [ROADMAP.md §4](ROADMAP.md#4-部署运维注意) (Chinese).
 
 ## Installation
 
@@ -532,7 +532,7 @@ the VM does not start.
 
 | Repository | Role | Latest | Language |
 | :--- | :--- | :--- | :--- |
-| [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust |
+| [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.10.0 | Rust |
 | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + patches by category | v1.2.2 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python |
 | [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.4.0 | Python |

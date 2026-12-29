@@ -286,14 +286,14 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 
 | 组件 | 版本 | 说明 |
 | :--- | :--- | :--- |
-| [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+（Plan v2、插件选项白名单） | `[[network]] model = "igb"` 需 `v0.9.2`+；已在 `v0.9.3` 上验证 |
+| [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+（Plan v2、插件选项白名单） | `[[network]] model = "igb"` 需 `v0.9.2`+；已在 `v0.10.0` 上验证 |
 | Python | 宿主机 3.10+ | 只用标准库；通过 `#!/usr/bin/env python3` 启动 |
 | QEMU | 推荐 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) `v1.1.4` 及以上，默认的 `engine = "kiln-qemu"` 需要它 | 更早的 kiln-qemu 不认识 `processor-characteristics` 和 `error-correction`，虚拟机启动不了；`virtualization` 需要 `v1.2.0` 及以上；`engine = "stock"` 可用上游 QEMU，但会跳过补丁新增的参数 |
 | 固件 | 推荐 [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0` 及以上 | 读取 `opt/org.kiln/*` 键；设 `acpi.fw_cfg = false` 可不写这些键 |
 | 机型 | x86_64，`q35` | 插件修改 Kiln 的 `machine`、`cpu` 和设备参数 |
 
-以 root 身份通过 systemd 运行 kilnd 时，服务单元需要放行插件沙箱（`CAP_SYS_ADMIN`、`RestrictNamespaces=net`、
-`SystemCallFilter=unshare`），见 [ROADMAP.md §4](ROADMAP.md#4-部署运维注意)。
+以 root 身份通过 systemd 运行 kilnd 时，服务单元要放行插件沙箱。Kiln `v0.10.0` 起自带的单元已经放行，更早的版本要自己加
+drop-in，见 [ROADMAP.md §4](ROADMAP.md#4-部署运维注意)。
 
 ## 安装
 
@@ -499,7 +499,7 @@ net0 = { vendor_id = "0x8086", device_id = "0x15fa" }
 
 | 仓库 | 角色 | 最新版本 | 语言 |
 | :--- | :--- | :--- | :--- |
-| [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.9.3 | Rust |
+| [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.10.0 | Rust |
 | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 按类别划分的补丁 | v1.2.2 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python |
 | [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.4.0 | Python |
