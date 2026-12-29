@@ -58,7 +58,7 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
 | Language | Python 3.10+, standard library only (`hardware-profile/hardware-profile.py`) |
 | Platform | Kiln on Linux, x86_64 `q35` guests |
 | Pairs with | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) patch `0002` for `engine = "kiln-qemu"`, plus `0004` for `virtualization`; upstream QEMU for `engine = "stock"`; [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) reads the `-fw_cfg` keys |
-| Tested baseline | Kiln `v0.9.3` + kiln-qemu `v1.2.1` + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 20/20 fixtures |
+| Tested baseline | Kiln `v0.9.3` + kiln-qemu `v1.2.2` + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 20/20 fixtures |
 | License | [Apache-2.0](LICENSE) |
 
 ## Features
@@ -533,7 +533,7 @@ the VM does not start.
 | Repository | Role | Latest | Language |
 | :--- | :--- | :--- | :--- |
 | [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.9.3 | Rust |
-| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + patches by category | v1.2.1 | C |
+| [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + patches by category | v1.2.2 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python |
 | [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.4.0 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go |

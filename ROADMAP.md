@@ -6,7 +6,7 @@
 
 ## 1. 当前基线（v1.4.0）
 
-已配套 **Kiln `v0.9.3` + `kiln-qemu v1.2.1`（补丁 `0001`、`0002`、`0004`）+ `kiln-ovmf v1.1.0`** 完成全链路闭环（20/20 回归夹具通过）：
+已配套 **Kiln `v0.9.3` + `kiln-qemu v1.2.2`（补丁 `0001`、`0002`、`0004`）+ `kiln-ovmf v1.1.0`** 完成全链路闭环（20/20 回归夹具通过）：
 
 - **`v1.0.0`**：SMBIOS Type 0/1/2/3/4/11/17、ACPI 表头与 5 套品牌同步电池 SSDT、PCI/NVMe/SATA/网卡标识与真实 OUI MAC、CPU 标志控制与单机自洽审计。
 - **`v1.1.0`**：补齐 PCIe Root Port 桥设备 SSVID 覆写（清除 `0x1B36`）、SMBIOS Type 17 `form_factor`（`SODIMM`/`DIMM`）与 `mem_type`（`DDR5`）、以及关闭 `WAET` 表（`x-acpi-waet=off`）。
