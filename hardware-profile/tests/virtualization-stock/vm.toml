@@ -1,0 +1,41 @@
+schema = 2
+name = "win11-virtualization-stock"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "8G"
+
+[display]
+type = "none"
+
+[[disk]]
+id = "disk0"
+path = "/var/lib/kiln/images/win11.qcow2"
+boot = 1
+
+[[pci]]
+address = "0000:01:00.0"
+
+[[pci]]
+address = "0000:01:00.1"
+
+[[pci]]
+address = "0000:04:00.0"
+
+[identity]
+seed = "8888888888888888888888888888888888888888888888888888888888888888"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+preset = "lenovo-legion"
+engine = "stock"
+[plugin.config.virtualization]
+iommu = true
+svm_asids = 32768

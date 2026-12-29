@@ -1,0 +1,23 @@
+schema = 2
+name = "win11-virtualization-intel"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 1
+threads = 2
+
+[memory]
+size = "4G"
+
+[identity]
+seed = "2222222222222222222222222222222222222222222222222222222222222222"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+engine = "kiln-qemu"
+[plugin.config.virtualization]
+iommu = true
+svm_asids = 32768

@@ -1,0 +1,5 @@
+{
+  "notes": [
+    "warn plugin.warning: virtualization 只用于 AMD 处理器，本机是 Intel，已跳过"
+  ]
+}

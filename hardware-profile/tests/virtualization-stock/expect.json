@@ -1,0 +1,101 @@
+{
+  "files": [
+    "hardware-profile:acpi-0: $ASSETS/battery-lenovo-LPCN52WW.aml"
+  ],
+  "args": [
+    {
+      "id": "hardware-profile:smbios-type0",
+      "after": "-smbios type=0,vendor=LENOVO,version=LPCN52WW,date=06/18/2024,release=1.52,uefi=on,vm=off"
+    },
+    {
+      "id": "smbios-type1",
+      "before": "-smbios type=1,serial=6HXPF3PXK5EN",
+      "after": "-smbios type=1,manufacturer=LENOVO,product=82WS,version=Legion Pro 5 16ARX8,serial=PF4TE3R6,sku=LENOVO_MT_82WS_BU_idea_FM_Legion Pro 5 16ARX8,family=Legion Pro 5 16ARX8"
+    },
+    {
+      "id": "smbios-type2",
+      "before": "-smbios type=2,serial=N1X8B7D1L0P5",
+      "after": "-smbios type=2,manufacturer=LENOVO,product=LNVNB161216,version=SDK0T76479 WIN,serial=L1HF8194LUM,asset=NO Asset Tag,location=Chassis"
+    },
+    {
+      "id": "smbios-type3",
+      "before": "-smbios type=3,serial=6HXPF3PXK5EN",
+      "after": "-smbios type=3,manufacturer=LENOVO,version=Legion Pro 5 16ARX8,serial=PF4TE3R6,asset=NO Asset Tag,sku=LENOVO_MT_82WS_BU_idea_FM_Legion Pro 5 16ARX8"
+    },
+    {
+      "id": "hardware-profile:smbios-type4",
+      "after": "-smbios type=4,sock_pfx=FP7r2,manufacturer=Advanced Micro Devices,, Inc.,version=AMD Ryzen 9 7945HX with Radeon Graphics,serial=Unknown,asset=Unknown,part=Unknown,max-speed=5400,current-speed=2500,processor-family=107"
+    },
+    {
+      "id": "hardware-profile:smbios-type11",
+      "after": "-smbios type=11,value=Lenovo,value=Legion"
+    },
+    {
+      "id": "hardware-profile:smbios-type17",
+      "after": "-smbios type=17,loc_pfx=DIMM 0,bank=P0 CHANNEL A,manufacturer=SK Hynix,part=HMCG66MEBSA092N,serial=64544E89,speed=4800"
+    },
+    {
+      "id": "hardware-profile:acpi-0",
+      "after": "-acpitable file=@{hardware-profile:acpi-0}"
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-vendor",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-vendor,string=LENOVO"
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-revision",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-revision,string=0x00010034"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-id,string=LENOVO"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-table-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-table-id,string=LPCN52WW"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-creator-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-creator-id,string=LPCN"
+    },
+    {
+      "id": "hardware-profile:ich9-disable-tco",
+      "after": "-global ICH9-LPC.enable_tco=off"
+    },
+    {
+      "id": "machine",
+      "before": "-machine q35,accel=kvm,smm=on,vmport=off,hpet=off,memory-backend=kiln-ram,pflash0=kiln-fw-code,pflash1=kiln-fw-vars",
+      "after": "-machine q35,accel=kvm,smm=on,vmport=off,hpet=off,memory-backend=kiln-ram,pflash0=kiln-fw-code,pflash1=kiln-fw-vars,x-oem-id=LENOVO,x-oem-table-id=LPCN52WW"
+    },
+    {
+      "id": "cpu",
+      "before": "-cpu host,migratable=off,topoext=on,invtsc=on,host-cache-info=on,l3-cache=off,hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-vpindex=on,hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-reset=on,hv-frequencies=on,hv-tlbflush=on,hv-ipi=on,hv-time=on,hv-avic=on",
+      "after": "-cpu host,migratable=off,topoext=on,invtsc=on,host-cache-info=on,l3-cache=off,kvm=off,hypervisor=off"
+    },
+    {
+      "id": "hardware-profile:iommu-pci",
+      "after": "-device AMDVI-PCI,id=hardware-profile-iommu,bus=pcie.0,addr=0x1e"
+    },
+    {
+      "id": "hardware-profile:iommu",
+      "after": "-device amd-iommu,pci-id=hardware-profile-iommu,dma-remap=on"
+    },
+    {
+      "id": "hardware-profile:nvme-subsys-disk0",
+      "after": "-device nvme-subsys,id=hardware-profile-subsys-disk0,nqn=nqn.2018-01.com.wdc:PD6NGV1ED1TXWNM8"
+    },
+    {
+      "id": "disk0",
+      "before": "-device nvme,id=disk0,drive=disk0-fmt,serial=PD6NGV1ED1TXWNM8,bus=kiln-rp1,bootindex=1",
+      "after": "-device nvme,id=disk0,serial=PD6NGV1ED1TXWNM8,bus=kiln-rp1,model=WD_BLACK SN850X 1000GB,firmware-version=620361WD,ioeventfd=on,use-intel-id=on,subsys=hardware-profile-subsys-disk0"
+    },
+    {
+      "id": "hardware-profile:nvme-ns-disk0",
+      "after": "-device nvme-ns,id=hardware-profile-ns-disk0,bus=disk0,nsid=1,drive=disk0-fmt,bootindex=1"
+    }
+  ],
+  "notes": [
+    "warn plugin.warning: 直通设备 0000:01:00.0、0000:01:00.1 在宿主机上同属 IOMMU 组 13，加上 virtualization.iommu 后 QEMU 会报错退出，虚拟机启动不了；请关闭 virtualization.iommu，或改用 engine = \"kiln-qemu\"",
+    "warn plugin.warning: 当前 engine = \"stock\"，已跳过仅 kiln-qemu 支持的扩展参数：smbios.chassis.chassis_type (chassis-type)、smbios.cpu.characteristics (processor-characteristics)、smbios.memory.error_correction (error-correction)、smbios.memory.form_factor (form_factor)、smbios.memory.mem_type (mem_type)、acpi.oem_creator_id (x-oem-creator-id)、acpi.hide_fwcfg (x-fwcfg-acpi=off)、acpi.hide_waet (x-acpi-waet=off)、pci.subvendor_id (x-pci-subvendor-id)、pci.subdevice_id (x-pci-subdevice-id)、pci.root_port (x-id-vendor/device)、pci.xhci (x-id-*)、disks.nvme PCI ID (x-id-*)、virtualization.svm_asids (x-svm-asids)、pci.iommu (x-id-*)、virtualization.iommu 的同卡多功能直通 (x-slot-alias)"
+  ]
+}

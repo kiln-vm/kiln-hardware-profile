@@ -25,4 +25,4 @@ seed = "2222222222222222222222222222222222222222222222222222222222222222"
 
 [[plugin]]
 name = "hardware-profile"
-config = { preset = "asus-rog", engine = "stock" }
+config = { preset = "asus-rog", engine = "stock", pci = { chipset = { sata = { device_id = "0x43eb" } }, by_id = { net0 = { device_id = "0x15fa" } } } }

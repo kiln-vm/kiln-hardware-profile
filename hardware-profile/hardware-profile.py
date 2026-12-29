@@ -7,10 +7,12 @@ Injects coherent OEM hardware identity into a Kiln Plan v2:
   x-fwcfg-acpi=off, x-acpi-waet=off), optional ICH9-LPC.enable_tco=off, and optional assets/ .aml tables
 - Dynamic OVMF UEFI firmware identity via standard QEMU -fw_cfg (opt/org.kiln/*)
 - PCI global subsystem ID (kiln-qemu x-pci-subvendor-id / x-pci-subdevice-id) and
-  per-device PCI ID overrides (Root Ports, xHCI, NVMe, NICs)
+  per-device PCI ID overrides (Root Ports, xHCI, NVMe, NICs, the q35 chipset, any
+  device by its ID in the plan)
 - NVMe controller model, firmware-version, SubNQN (nvme-subsys + nvme-ns), and
   SATA/CD-ROM model & serial overrides
 - Optional CPU flags (kvm=off, hypervisor=off, strip_hyperv)
+- Optional AMD virtualization inside the guest: an AMD IOMMU, SVM ASID count
 - Built-in deterministic single-VM coherence & marker audit
 
 100% deterministic (SHA-256 derived from seed + explicit config; no random/clock/network).
@@ -274,6 +276,32 @@ VIRT_PCI_VENDORS = {"0x1af4", "0x1b36", "0x1234"}
 VIRT_MAC_OUIS = {"52:54:00", "00:0c:29", "00:50:56", "08:00:27", "00:15:5d"}
 NIC_DRIVERS = {"e1000e", "e1000", "igb", "virtio-net-pci", "rtl8139", "vmxnet3"}
 
+# PCI identity keys -> kiln-qemu's x-id-* device options
+PCI_ID_OPTS = {
+    "vendor_id": "x-id-vendor",
+    "device_id": "x-id-device",
+    "subvendor_id": "x-id-subvendor",
+    "subdevice_id": "x-id-subdevice",
+}
+
+# config.pci.chipset parts -> drivers of the PCI functions that q35 always has;
+# they have no -device argument, so their IDs are set with -global
+CHIPSET_DRIVERS = {
+    "host_bridge": "mch",
+    "lpc": "ICH9-LPC",
+    "sata": "ich9-ahci",
+    "smbus": "ICH9-SMB",
+}
+
+# AMD root port device ID -> device ID of the same chip's IOMMU (pci.ids)
+AMD_IOMMU_DEVICE_IDS = {"0x14db": "0x14d9", "0x14dd": "0x14d9", "0x1483": "0x1481"}
+
+# QEMU takes one IOMMU per machine
+IOMMU_DRIVERS = {"amd-iommu", "intel-iommu", "virtio-iommu-pci"}
+# pcie.0 slot of the IOMMU's PCI function: Kiln has the display at 0x1 and its
+# root ports from 0x2 up, the q35 chipset has 0x0 and 0x1f
+IOMMU_SLOT = "0x1e"
+
 # config.smbios.cpu switches -> kiln-qemu's -smbios type=4 options
 CPU_CHARACTERISTICS = {
     "64bit": "processor-64bit",
@@ -299,6 +327,7 @@ TOP_KEYS = {
     "pci",
     "disks",
     "cpu",
+    "virtualization",
     "audit",
 }
 
@@ -420,6 +449,13 @@ def set_opt(opts: list[tuple[str | None, str]], key: str, value: str) -> list[tu
     out = [(k, v) for k, v in opts if k != key]
     out.append((key, value))
     return out
+
+
+def set_pci_ids(opts: list[tuple[str | None, str]], ids: dict) -> list[tuple[str | None, str]]:
+    for key, opt in PCI_ID_OPTS.items():
+        if key in ids:
+            opts = set_opt(opts, opt, ids[key])
+    return opts
 
 
 def remove_opt(opts: list[tuple[str | None, str]], key: str) -> list[tuple[str | None, str]]:
@@ -654,11 +690,17 @@ def build_preset_profile(
         rp_did = deriver.pick("rp_did", ["0x7a38", "0x7a39"])
         xhci_vid = "0x8086"
         xhci_did = deriver.pick("xhci_did", ["0x7a60", "0x51ed"])
+        iommu_ids = {}
     else:
         rp_vid = "0x1022"
         rp_did = deriver.pick("rp_did", ["0x14db", "0x14dd", "0x1483"])
         xhci_vid = "0x1022"
         xhci_did = deriver.pick("xhci_did", ["0x15b6", "0x15b7", "0x149c"])
+        iommu_ids = {
+            "vendor_id": rp_vid,
+            "subvendor_id": tmpl["subvendor_id"],
+            "subdevice_id": subdev,
+        }
 
     nvme_p = deriver.pick("nvme0", NVME_PROFILES)
     sata_p = deriver.pick("sata0", SATA_PROFILES)
@@ -734,6 +776,7 @@ def build_preset_profile(
                 "subvendor_id": tmpl["subvendor_id"],
                 "subdevice_id": subdev,
             },
+            "iommu": iommu_ids,
             "nic": {
                 "subvendor_id": tmpl["subvendor_id"],
                 "subdevice_id": subdev,
@@ -761,6 +804,7 @@ def build_preset_profile(
             "by_id": {},
         },
         "cpu": {"mode": "hidden"},
+        "virtualization": {},
         "audit": {"enabled": True, "strict": False},
     }
     if sys_serial:
@@ -950,20 +994,24 @@ def validate_user_config(config: dict) -> dict:
 
     if "pci" in config:
         pc = config["pci"]
-        check_keys(pc, {"subvendor_id", "subdevice_id", "root_port", "xhci", "nic"}, "config.pci")
+        check_keys(
+            pc,
+            {"subvendor_id", "subdevice_id", "root_port", "xhci", "iommu", "nic", "chipset", "by_id"},
+            "config.pci",
+        )
         pco: dict = {}
+
+        def validate_pci_ids(obj: dict, path: str) -> dict:
+            check_keys(obj, set(PCI_ID_OPTS), path)
+            return {k: check_hex16(obj[k], f"{path}.{k}") for k in obj}
+
         if "subvendor_id" in pc:
             pco["subvendor_id"] = check_hex16(pc["subvendor_id"], "config.pci.subvendor_id")
         if "subdevice_id" in pc:
             pco["subdevice_id"] = check_hex16(pc["subdevice_id"], "config.pci.subdevice_id")
-        if "root_port" in pc:
-            rp = pc["root_port"]
-            check_keys(rp, {"vendor_id", "device_id", "subvendor_id", "subdevice_id"}, "config.pci.root_port")
-            pco["root_port"] = {k: check_hex16(rp[k], f"config.pci.root_port.{k}") for k in rp}
-        if "xhci" in pc:
-            xh = pc["xhci"]
-            check_keys(xh, {"vendor_id", "device_id", "subvendor_id", "subdevice_id"}, "config.pci.xhci")
-            pco["xhci"] = {k: check_hex16(xh[k], f"config.pci.xhci.{k}") for k in xh}
+        for dev in ("root_port", "xhci", "iommu"):
+            if dev in pc:
+                pco[dev] = validate_pci_ids(pc[dev], f"config.pci.{dev}")
         if "nic" in pc:
             nc = pc["nic"]
             check_keys(nc, {"model", "subvendor_id", "subdevice_id", "rewrite_mac"}, "config.pci.nic")
@@ -979,6 +1027,17 @@ def validate_user_config(config: dict) -> dict:
             if "rewrite_mac" in nc:
                 nco["rewrite_mac"] = check_bool(nc["rewrite_mac"], "config.pci.nic.rewrite_mac")
             pco["nic"] = nco
+        if "chipset" in pc:
+            cs = pc["chipset"]
+            check_keys(cs, set(CHIPSET_DRIVERS), "config.pci.chipset")
+            pco["chipset"] = {part: validate_pci_ids(cs[part], f"config.pci.chipset.{part}") for part in cs}
+            if "device_id" in pco["chipset"].get("host_bridge", {}):
+                fail("config.pci.chipset.host_bridge.device_id 不能改：固件靠它识别主板，改了虚拟机启动不了")
+        if "by_id" in pc:
+            by_id = pc["by_id"]
+            if not isinstance(by_id, dict):
+                fail("config.pci.by_id 必须是对象（键为设备在计划里的 ID）")
+            pco["by_id"] = {did: validate_pci_ids(val, f"config.pci.by_id.{did}") for did, val in by_id.items()}
         out["pci"] = pco
 
     if "disks" in config:
@@ -1002,7 +1061,7 @@ def validate_user_config(config: dict) -> dict:
         def validate_nvme(obj: dict, path: str) -> dict:
             check_keys(obj, nvme_keys, path)
             res: dict = {}
-            for k in ("vendor_id", "device_id", "subvendor_id", "subdevice_id"):
+            for k in PCI_ID_OPTS:
                 if k in obj:
                     res[k] = check_hex16(obj[k], f"{path}.{k}")
             for k in ("model", "firmware_version", "serial", "subnqn"):
@@ -1040,6 +1099,16 @@ def validate_user_config(config: dict) -> dict:
             if k in cp:
                 cpo[k] = check_bool(cp[k], f"config.cpu.{k}")
         out["cpu"] = cpo
+
+    if "virtualization" in config:
+        vt = config["virtualization"]
+        check_keys(vt, {"iommu", "svm_asids"}, "config.virtualization")
+        vto: dict = {}
+        if "iommu" in vt:
+            vto["iommu"] = check_bool(vt["iommu"], "config.virtualization.iommu")
+        if "svm_asids" in vt:
+            vto["svm_asids"] = check_int(vt["svm_asids"], "config.virtualization.svm_asids", 2, 0xFFFFFFFF)
+        out["virtualization"] = vto
 
     if "audit" in config:
         au = config["audit"]
@@ -1359,15 +1428,7 @@ def apply_devices(
         if drv == "pcie-root-port" and rp_cfg:
             if is_kiln_qemu:
                 opts = split_opts(arg.get("value") or "")
-                for cfg_k, q_k in (
-                    ("vendor_id", "x-id-vendor"),
-                    ("device_id", "x-id-device"),
-                    ("subvendor_id", "x-id-subvendor"),
-                    ("subdevice_id", "x-id-subdevice"),
-                ):
-                    if cfg_k in rp_cfg:
-                        opts = set_opt(opts, q_k, rp_cfg[cfg_k])
-                arg["value"] = join_opts(opts)
+                arg["value"] = join_opts(set_pci_ids(opts, rp_cfg))
             else:
                 rp_skipped = True
             out_args.append(arg)
@@ -1376,15 +1437,7 @@ def apply_devices(
         if drv == "qemu-xhci" and xhci_cfg:
             if is_kiln_qemu:
                 opts = split_opts(arg.get("value") or "")
-                for cfg_k, q_k in (
-                    ("vendor_id", "x-id-vendor"),
-                    ("device_id", "x-id-device"),
-                    ("subvendor_id", "x-id-subvendor"),
-                    ("subdevice_id", "x-id-subdevice"),
-                ):
-                    if cfg_k in xhci_cfg:
-                        opts = set_opt(opts, q_k, xhci_cfg[cfg_k])
-                arg["value"] = join_opts(opts)
+                arg["value"] = join_opts(set_pci_ids(opts, xhci_cfg))
             else:
                 xhci_skipped = True
             out_args.append(arg)
@@ -1441,17 +1494,10 @@ def apply_devices(
             if dcfg.get("ioeventfd"):
                 opts = set_opt(opts, "ioeventfd", "on")
 
-            has_custom_pci = any(k in dcfg for k in ("vendor_id", "device_id", "subvendor_id", "subdevice_id"))
+            has_custom_pci = any(k in dcfg for k in PCI_ID_OPTS)
             if has_custom_pci:
                 if is_kiln_qemu:
-                    for cfg_k, q_k in (
-                        ("vendor_id", "x-id-vendor"),
-                        ("device_id", "x-id-device"),
-                        ("subvendor_id", "x-id-subvendor"),
-                        ("subdevice_id", "x-id-subdevice"),
-                    ):
-                        if cfg_k in dcfg:
-                            opts = set_opt(opts, q_k, dcfg[cfg_k])
+                    opts = set_pci_ids(opts, dcfg)
                 else:
                     nvme_pci_skipped = True
                     if dcfg.get("use_intel_id"):
@@ -1570,6 +1616,134 @@ def apply_cpu(args: list[dict], cpu_cfg: dict, host: dict, warnings: list[str]) 
     args[idx]["value"] = join_opts(opts)
 
 
+def check_shared_groups(args: list[dict], host: dict, is_kiln_qemu: bool, warnings: list[str]) -> None:
+    """
+    Behind an IOMMU every device has an address space of its own, but the
+    devices of one host group can only use one together.  kiln-qemu lets the
+    functions of one slot share it.
+    """
+    group_of = {d.get("address"): d.get("iommu_group") for d in host.get("pci") or []}
+    groups: dict[int, list[tuple[str, tuple]]] = {}
+    for a in args:
+        opts = split_opts(a.get("value") or "")
+        address = get_opt(opts, "host")
+        group = group_of.get(address)
+        if device_driver(a) == "vfio-pci" and group is not None:
+            slot = (get_opt(opts, "bus"), (get_opt(opts, "addr") or "").split(".")[0])
+            groups.setdefault(group, []).append((address, slot))
+    for group, devices in groups.items():
+        one_slot = len({slot for _, slot in devices}) == 1
+        if len(devices) == 1 or (one_slot and is_kiln_qemu):
+            continue
+        warnings.append(
+            f"直通设备 {'、'.join(address for address, _ in devices)} 在宿主机上同属 IOMMU 组 {group}，"
+            "加上 virtualization.iommu 后 QEMU 会报错退出，虚拟机启动不了；请关闭 virtualization.iommu"
+            + ("，或改用 engine = \"kiln-qemu\"" if one_slot else "")
+        )
+
+
+def apply_virtualization(
+    args: list[dict],
+    virt_cfg: dict,
+    pci_cfg: dict,
+    host: dict,
+    plugin_name: str,
+    is_kiln_qemu: bool,
+    skipped_options: list[str],
+    warnings: list[str],
+) -> None:
+    """What a hypervisor inside the guest sees of AMD's virtualization hardware."""
+    want_iommu = virt_cfg.get("iommu", False)
+    asids = virt_cfg.get("svm_asids")
+    if not want_iommu and asids is None:
+        return
+    if host_is_intel(host):
+        warnings.append("virtualization 只用于 AMD 处理器，本机是 Intel，已跳过")
+        return
+
+    if asids is not None:
+        idx = find_arg_index(args, "cpu")
+        if not is_kiln_qemu:
+            skipped_options.append("virtualization.svm_asids (x-svm-asids)")
+        elif idx is None:
+            warnings.append("计划里没有 -cpu 参数，virtualization.svm_asids 没有写入")
+        else:
+            opts = split_opts(args[idx].get("value") or "")
+            args[idx]["value"] = join_opts(set_opt(opts, "x-svm-asids", str(asids)))
+
+    if not want_iommu:
+        return
+    existing = next((a for a in args if device_driver(a) in IOMMU_DRIVERS), None)
+    if existing is not None:
+        warnings.append(f"计划里已经有 IOMMU（{device_driver(existing)}），virtualization.iommu 不再添加")
+        return
+
+    device_id = f"{plugin_name}-iommu"
+    pci_opts = [(None, "AMDVI-PCI"), ("id", device_id), ("bus", "pcie.0"), ("addr", IOMMU_SLOT)]
+    # Without dma-remap the guest's page tables have no effect on its devices
+    iommu_opts = [(None, "amd-iommu"), ("pci-id", device_id), ("dma-remap", "on")]
+    ids = dict(pci_cfg.get("iommu") or {})
+    if is_kiln_qemu:
+        rp_did = (pci_cfg.get("root_port") or {}).get("device_id")
+        if ids and rp_did in AMD_IOMMU_DEVICE_IDS:
+            ids.setdefault("device_id", AMD_IOMMU_DEVICE_IDS[rp_did])
+        pci_opts = set_pci_ids(pci_opts, ids)
+        # Lets several functions of one card be passed through together
+        iommu_opts.append(("x-slot-alias", "on"))
+    else:
+        if ids:
+            skipped_options.append("pci.iommu (x-id-*)")
+        skipped_options.append("virtualization.iommu 的同卡多功能直通 (x-slot-alias)")
+    # QEMU connects a passthrough device to the IOMMU when it creates the
+    # device, so the IOMMU has to come first.
+    pos = next((i for i, a in enumerate(args) if a.get("flag") == "-device"), len(args))
+    args[pos:pos] = [
+        {"id": f"{plugin_name}:iommu-pci", "flag": "-device", "value": join_opts(pci_opts)},
+        {"id": f"{plugin_name}:iommu", "flag": "-device", "value": join_opts(iommu_opts)},
+    ]
+    check_shared_groups(args, host, is_kiln_qemu, warnings)
+
+
+def apply_pci_ids(
+    args: list[dict],
+    pci: dict,
+    plugin_name: str,
+    is_kiln_qemu: bool,
+    skipped_options: list[str],
+    warnings: list[str],
+) -> None:
+    """
+    IDs for the parts of the chipset and for single devices.  This runs after
+    everything else that writes IDs, so what is set for one device wins.
+    """
+    chipset = pci.get("chipset") or {}
+    by_id = pci.get("by_id") or {}
+    if not is_kiln_qemu:
+        if chipset:
+            skipped_options.append("pci.chipset (x-id-*)")
+        if by_id:
+            skipped_options.append("pci.by_id (x-id-*)")
+        return
+
+    pos = next((i for i, a in enumerate(args) if a.get("flag") == "-device"), len(args))
+    for part, ids in chipset.items():
+        for key, value in ids.items():
+            prop = f"{CHIPSET_DRIVERS[part]}.{PCI_ID_OPTS[key]}"
+            args.insert(pos, {"id": f"{plugin_name}:{prop}", "flag": "-global", "value": f"{prop}={value}"})
+            pos += 1
+
+    for device_id, ids in by_id.items():
+        idx = find_arg_index(args, device_id)
+        driver = device_driver(args[idx]) if idx is not None else None
+        if driver is None:
+            warnings.append(f"计划里没有设备 {device_id}，pci.by_id.{device_id} 没有写入")
+        elif driver == "vfio-pci":
+            warnings.append(f"{device_id} 是直通的真实设备，使用自己的编号，pci.by_id.{device_id} 没有写入")
+        else:
+            opts = split_opts(args[idx].get("value") or "")
+            args[idx]["value"] = join_opts(set_pci_ids(opts, ids))
+
+
 # ---------------------------------------------------------------------------
 # Built-in single-VM coherence & marker audit
 # ---------------------------------------------------------------------------
@@ -1623,6 +1797,10 @@ def run_audit(
                 global_subvendor = sv
                 if sv in VIRT_PCI_VENDORS:
                     hard_issues.append(f"-machine x-pci-subvendor-id={sv} 为虚拟化默认厂商 ID")
+        elif flag == "-global":
+            for k, v in opts:
+                if k and k.endswith((".x-id-vendor", ".x-id-subvendor")) and v.lower() in VIRT_PCI_VENDORS:
+                    hard_issues.append(f"-global {k}={v} 为虚拟化默认厂商 ID")
         elif flag == "-fw_cfg":
             fname = get_opt(opts, "name") or ""
             fval = get_opt(opts, "string")
@@ -1712,7 +1890,7 @@ def main() -> None:
         )
 
     user_cfg = validate_user_config(raw_config)
-    has_explicit_sections = any(k in user_cfg for k in ("smbios", "acpi", "pci", "disks", "cpu"))
+    has_explicit_sections = any(k in user_cfg for k in ("smbios", "acpi", "pci", "disks", "cpu", "virtualization"))
     preset = user_cfg.get("preset")
     if preset is None:
         if has_explicit_sections:
@@ -1720,7 +1898,7 @@ def main() -> None:
         else:
             fail(
                 '请指定 preset（如 "lenovo-legion"、"asus-rog"、"msi-mpg"、"gigabyte-aorus"、"dell-xps"、"auto"）'
-                "或显式提供 smbios/acpi/pci/disks 配置"
+                "或显式提供 smbios/acpi/pci/disks/cpu/virtualization 配置"
             )
 
     engine = user_cfg.get("engine", "kiln-qemu")
@@ -1743,13 +1921,14 @@ def main() -> None:
             "pci": {},
             "disks": {"by_id": {}},
             "cpu": {},
+            "virtualization": {},
             "audit": {"enabled": True, "strict": False},
         }
     else:
         preserve_serials = user_cfg.get("preserve_kiln_serials", False)
         profile, tmpl, battery_asset = build_preset_profile(preset, deriver, host, plan, preserve_serials)
 
-    for section in ("smbios", "acpi", "pci", "disks", "cpu", "audit"):
+    for section in ("smbios", "acpi", "pci", "disks", "cpu", "virtualization", "audit"):
         if section in user_cfg:
             profile[section] = merge_dict(profile[section], user_cfg[section])
 
@@ -1761,6 +1940,17 @@ def main() -> None:
     apply_fwcfg(args, profile["smbios"], profile["acpi"], plugin_name)
     apply_devices(args, profile["pci"], profile["disks"], plugin_name, tmpl, deriver, is_kiln_qemu, skipped_options)
     apply_cpu(args, profile["cpu"], host, warnings)
+    apply_virtualization(
+        args,
+        profile["virtualization"],
+        profile["pci"],
+        host,
+        plugin_name,
+        is_kiln_qemu,
+        skipped_options,
+        warnings,
+    )
+    apply_pci_ids(args, profile["pci"], plugin_name, is_kiln_qemu, skipped_options, warnings)
 
     if skipped_options:
         warnings.append(

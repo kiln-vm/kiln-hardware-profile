@@ -18,6 +18,8 @@ name = "hardware-profile"
 [plugin.config]
 [plugin.config.smbios.system]
 manufacturer = "QEMU Standard"
+[plugin.config.pci.chipset]
+sata = { vendor_id = "0x1af4" }
 [plugin.config.audit]
 enabled = true
 strict = true

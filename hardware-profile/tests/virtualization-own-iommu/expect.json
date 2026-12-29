@@ -1,0 +1,13 @@
+{
+  "args": [
+    {
+      "id": "cpu",
+      "before": "-cpu host,migratable=off,invtsc=on,host-cache-info=on,l3-cache=off",
+      "after": "-cpu host,migratable=off,invtsc=on,host-cache-info=on,l3-cache=off,x-svm-asids=64"
+    }
+  ],
+  "notes": [
+    "warn plugin.warning: 计划里已经有 IOMMU（amd-iommu），virtualization.iommu 不再添加",
+    "warn plugin.warning: CPU 处于半隐藏状态（已关闭 Hyper-V，但缺少 kvm=off 或 hypervisor=off），客户机 CPUID 会暴露 KVMKVMKVM；建议启用 cpu.mode = \"hidden\""
+  ]
+}

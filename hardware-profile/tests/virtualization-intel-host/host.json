@@ -1,0 +1,22 @@
+{
+  "cpu": {
+    "vendor": "intel",
+    "model_name": "13th Gen Intel(R) Core(TM) i7-13700K",
+    "flags": ["constant_tsc", "nonstop_tsc", "x2apic", "vmx"],
+    "cpus": [
+      {"id": 0, "online": true, "package": 0, "die": 0, "core": 0, "siblings": [0, 1], "l3": [0, 1, 2, 3], "rank": 200, "governor": "performance"},
+      {"id": 1, "online": true, "package": 0, "die": 0, "core": 0, "siblings": [0, 1], "l3": [0, 1, 2, 3], "rank": 200, "governor": "performance"},
+      {"id": 2, "online": true, "package": 0, "die": 0, "core": 1, "siblings": [2, 3], "l3": [0, 1, 2, 3], "rank": 190, "governor": "performance"},
+      {"id": 3, "online": true, "package": 0, "die": 0, "core": 1, "siblings": [2, 3], "l3": [0, 1, 2, 3], "rank": 190, "governor": "performance"}
+    ]
+  },
+  "memory": {"total_mib": 16384, "hugepages_2m_total": 0, "hugepages_2m_free": 0},
+  "kvm": {"available": true, "module": "kvm_intel", "halt_poll_ns": 50000, "apicv": true, "nested": true},
+  "iommu": {"enabled": true, "groups": 1},
+  "pci": [],
+  "usb": [],
+  "firmware": [],
+  "kernel": {"release": "6.12.0", "cmdline": {}},
+  "bridge_allow": [],
+  "problems": []
+}

@@ -1,0 +1,101 @@
+{
+  "args": [
+    {
+      "id": "hardware-profile:smbios-type0",
+      "after": "-smbios type=0,vendor=American Megatrends International,, LLC.,version=1.J0,date=09/28/2024,release=5.27,uefi=on,vm=off"
+    },
+    {
+      "id": "smbios-type1",
+      "before": "-smbios type=1,serial=6HXPF3PXK5EN",
+      "after": "-smbios type=1,manufacturer=Micro-Star International Co.,, Ltd.,product=MS-7D75,version=1.0,serial=601-7D75-566SB888351,sku=7D75.10,family=MAG Series"
+    },
+    {
+      "id": "smbios-type2",
+      "before": "-smbios type=2,serial=N1X8B7D1L0P5",
+      "after": "-smbios type=2,manufacturer=Micro-Star International Co.,, Ltd.,product=MAG B650 TOMAHAWK WIFI (MS-7D75),version=1.0,serial=07D7511_D0FB4F06,asset=NO Asset Tag,location=Chassis"
+    },
+    {
+      "id": "smbios-type3",
+      "before": "-smbios type=3,serial=6HXPF3PXK5EN",
+      "after": "-smbios type=3,manufacturer=Micro-Star International Co.,, Ltd.,version=1.0,serial=601-7D75-566SB888351,asset=NO Asset Tag,sku=7D75.10,chassis-type=3"
+    },
+    {
+      "id": "hardware-profile:smbios-type4",
+      "after": "-smbios type=4,sock_pfx=AM5,manufacturer=Advanced Micro Devices,, Inc.,version=AMD Ryzen 7 7800X3D 8-Core Processor,serial=Unknown,asset=Unknown,part=Unknown,max-speed=5050,current-speed=4200,processor-family=107,processor-characteristics=auto"
+    },
+    {
+      "id": "hardware-profile:smbios-type11",
+      "after": "-smbios type=11,value=Default string,value=MSI"
+    },
+    {
+      "id": "hardware-profile:smbios-type16",
+      "after": "-smbios type=16,error-correction=3"
+    },
+    {
+      "id": "hardware-profile:smbios-type17",
+      "after": "-smbios type=17,loc_pfx=DIMM 0,bank=P0 CHANNEL A,manufacturer=Crucial Technology,part=CT8G48C40U5.M4A1,serial=64544E89,speed=4800,form_factor=9,mem_type=34"
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-vendor",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-vendor,string=American Megatrends International,, LLC."
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-revision",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-revision,string=0x0005001b"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-id,string=ALASKA"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-table-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-table-id,string=A M I"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-creator-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-creator-id,string=AMI"
+    },
+    {
+      "id": "hardware-profile:ich9-disable-tco",
+      "after": "-global ICH9-LPC.enable_tco=off"
+    },
+    {
+      "id": "machine",
+      "before": "-machine q35,accel=kvm,smm=on,vmport=off,hpet=off,memory-backend=kiln-ram,pflash0=kiln-fw-code,pflash1=kiln-fw-vars",
+      "after": "-machine q35,accel=kvm,smm=on,vmport=off,hpet=off,memory-backend=kiln-ram,pflash0=kiln-fw-code,pflash1=kiln-fw-vars,x-oem-id=ALASKA,x-oem-table-id=A M I,x-oem-creator-id=AMI,x-fwcfg-acpi=off,x-acpi-waet=off,x-pci-subvendor-id=0x1462,x-pci-subdevice-id=0x7d70"
+    },
+    {
+      "id": "cpu",
+      "before": "-cpu host,migratable=off,topoext=on,invtsc=on,host-cache-info=on,l3-cache=off,hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-vpindex=on,hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-reset=on,hv-frequencies=on,hv-tlbflush=on,hv-ipi=on,hv-time=on,hv-avic=on",
+      "after": "-cpu host,migratable=off,topoext=on,invtsc=on,host-cache-info=on,l3-cache=off,kvm=off,hypervisor=off"
+    },
+    {
+      "id": "hardware-profile:iommu-pci",
+      "after": "-device AMDVI-PCI,id=hardware-profile-iommu,bus=pcie.0,addr=0x1e,x-id-vendor=0x1022,x-id-device=0x14d9,x-id-subvendor=0x1462,x-id-subdevice=0x1234"
+    },
+    {
+      "id": "hardware-profile:iommu",
+      "after": "-device amd-iommu,pci-id=hardware-profile-iommu,dma-remap=on,x-slot-alias=on"
+    },
+    {
+      "id": "kiln-rp0",
+      "before": "-device pcie-root-port,id=kiln-rp0,bus=pcie.0,chassis=1,port=0x10,addr=0x2.0,multifunction=on",
+      "after": "-device pcie-root-port,id=kiln-rp0,bus=pcie.0,chassis=1,port=0x10,addr=0x2.0,multifunction=on,x-id-vendor=0x1022,x-id-device=0x14db,x-id-subvendor=0x1462,x-id-subdevice=0x7d70"
+    },
+    {
+      "id": "kiln-rp1",
+      "before": "-device pcie-root-port,id=kiln-rp1,bus=pcie.0,chassis=2,port=0x11,addr=0x2.1",
+      "after": "-device pcie-root-port,id=kiln-rp1,bus=pcie.0,chassis=2,port=0x11,addr=0x2.1,x-id-vendor=0x1022,x-id-device=0x14db,x-id-subvendor=0x1462,x-id-subdevice=0x7d70"
+    },
+    {
+      "id": "kiln-rp2",
+      "before": "-device pcie-root-port,id=kiln-rp2,bus=pcie.0,chassis=3,port=0x12,addr=0x2.2",
+      "after": "-device pcie-root-port,id=kiln-rp2,bus=pcie.0,chassis=3,port=0x12,addr=0x2.2,x-id-vendor=0x1022,x-id-device=0x14db,x-id-subvendor=0x1462,x-id-subdevice=0x7d70"
+    },
+    {
+      "id": "kiln-xhci",
+      "before": "-device qemu-xhci,id=kiln-xhci,p2=8,p3=8,bus=kiln-rp0",
+      "after": "-device qemu-xhci,id=kiln-xhci,p2=8,p3=8,bus=kiln-rp0,x-id-vendor=0x1022,x-id-device=0x15b7,x-id-subvendor=0x1462,x-id-subdevice=0x7d70"
+    }
+  ]
+}

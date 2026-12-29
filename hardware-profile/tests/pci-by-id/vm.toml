@@ -1,0 +1,52 @@
+schema = 2
+name = "win11-pci-by-id"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "8G"
+
+[display]
+type = "none"
+
+[[disk]]
+id = "disk0"
+path = "/var/lib/kiln/images/win11.qcow2"
+boot = 1
+
+[[network]]
+id = "net0"
+mode = "user"
+mac = "50:7b:9d:11:22:33"
+
+[[pci]]
+address = "0000:01:00.0"
+
+[qemu]
+extra_args = ["-audiodev", "none,id=audio0", "-device", "ich9-intel-hda,id=sound0,bus=pcie.0,addr=0x1b", "-device", "hda-duplex,audiodev=audio0"]
+
+[identity]
+seed = "8888888888888888888888888888888888888888888888888888888888888888"
+
+[[plugin]]
+name = "hardware-profile"
+[plugin.config]
+preset = "lenovo-legion"
+engine = "kiln-qemu"
+[plugin.config.pci.chipset]
+host_bridge = { vendor_id = "0x1022", subdevice_id = "0x1001" }
+lpc = { vendor_id = "0x1022", device_id = "0x790e" }
+sata = { vendor_id = "0x1022", device_id = "0x7901", subvendor_id = "0x1022", subdevice_id = "0x1002" }
+smbus = { subdevice_id = "0x1003" }
+[plugin.config.pci.by_id]
+net0 = { vendor_id = "0x8086", device_id = "0x15fa", subvendor_id = "0x8086", subdevice_id = "0x0001" }
+kiln-rp1 = { device_id = 0x14dd }
+"extra:1" = { subdevice_id = "0x1004" }
+"extra:2" = { vendor_id = "0x10ec", device_id = "0x0287" }
+kiln-hostdev-0000-01-00-0 = { device_id = "0x28e0" }
+usb9 = { device_id = "0x0001" }

@@ -1,0 +1,3 @@
+{
+  "error": "退出码 1：config.pci.chipset.host_bridge.device_id 不能改：固件靠它识别主板，改了虚拟机启动不了"
+}
