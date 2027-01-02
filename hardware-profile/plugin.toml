@@ -1,6 +1,7 @@
 name = "hardware-profile"
-version = "1.4.0"
+version = "1.5.0"
 plan_version = 2
 entry = "hardware-profile.py"
 timeout_ms = 5000
 description = "Applies coherent OEM SMBIOS, ACPI, PCI/NVMe/SATA/NIC identity and optional CPU/audit rules"
+brands = ["lenovo", "asus", "msi", "gigabyte", "dell"]

@@ -1,0 +1,24 @@
+# A brand needs no config. A desktop on a host with a laptop processor: a
+# warning, no error.
+schema = 2
+name = "win11-msi"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "8G"
+
+[display]
+type = "none"
+
+[identity]
+seed = "9999999999999999999999999999999999999999999999999999999999999999"
+brand = "msi"
+
+[[plugin]]
+name = "hardware-profile"

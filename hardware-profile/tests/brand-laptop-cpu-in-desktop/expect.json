@@ -1,0 +1,96 @@
+{
+  "args": [
+    {
+      "id": "hardware-profile:smbios-type0",
+      "after": "-smbios type=0,vendor=American Megatrends International,, LLC.,version=1.L0,date=01/20/2025,release=5.27,vm=off"
+    },
+    {
+      "id": "smbios-type1",
+      "before": "-smbios type=1,serial=DKN96TUBJ25W",
+      "after": "-smbios type=1,manufacturer=Micro-Star International Co.,, Ltd.,product=MS-7D75,version=1.0,serial=601-7D75-608SB077968,sku=7D75.10,family=MAG Series"
+    },
+    {
+      "id": "smbios-type2",
+      "before": "-smbios type=2,serial=C2VA7XSGYEUV",
+      "after": "-smbios type=2,manufacturer=Micro-Star International Co.,, Ltd.,product=MPG X670E CARBON WIFI (MS-7D70),version=1.0,serial=07D7511_A24ADB5C,asset=NO Asset Tag,location=Chassis"
+    },
+    {
+      "id": "smbios-type3",
+      "before": "-smbios type=3,serial=DKN96TUBJ25W",
+      "after": "-smbios type=3,manufacturer=Micro-Star International Co.,, Ltd.,version=1.0,serial=601-7D75-608SB077968,asset=NO Asset Tag,sku=7D75.10,chassis-type=3"
+    },
+    {
+      "id": "hardware-profile:smbios-type4",
+      "after": "-smbios type=4,sock_pfx=AM5,manufacturer=Advanced Micro Devices,, Inc.,version=AMD Ryzen 9 7945HX with Radeon Graphics,serial=Unknown,asset=Unknown,part=Unknown,max-speed=5400,current-speed=4200,processor-family=107,processor-characteristics=auto"
+    },
+    {
+      "id": "hardware-profile:smbios-type11",
+      "after": "-smbios type=11,value=Default string,value=MSI"
+    },
+    {
+      "id": "hardware-profile:smbios-type16",
+      "after": "-smbios type=16,error-correction=3"
+    },
+    {
+      "id": "hardware-profile:smbios-type17",
+      "after": "-smbios type=17,loc_pfx=DIMM 0,bank=P0 CHANNEL A,manufacturer=Samsung,part=M323R1GB4BB0-CQK,serial=DF376485,speed=4800,form_factor=9,mem_type=34"
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-vendor",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-vendor,string=American Megatrends International,, LLC."
+    },
+    {
+      "id": "hardware-profile:fwcfg-firmware-revision",
+      "after": "-fw_cfg name=opt/org.kiln/firmware-revision,string=0x0005001b"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-id,string=ALASKA"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-oem-table-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-oem-table-id,string=A M I"
+    },
+    {
+      "id": "hardware-profile:fwcfg-acpi-creator-id",
+      "after": "-fw_cfg name=opt/org.kiln/acpi-creator-id,string=AMI"
+    },
+    {
+      "id": "hardware-profile:ich9-disable-tco",
+      "after": "-global ICH9-LPC.enable_tco=off"
+    },
+    {
+      "id": "machine",
+      "before": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram",
+      "after": "-machine q35,accel=kvm,vmport=off,hpet=off,memory-backend=kiln-ram,x-oem-id=ALASKA,x-oem-table-id=A M I,x-oem-creator-id=AMI,x-fwcfg-acpi=off,x-acpi-waet=off,x-pci-subvendor-id=0x1462,x-pci-subdevice-id=0x7d91"
+    },
+    {
+      "id": "cpu",
+      "before": "-cpu host,migratable=off,invtsc=on,host-cache-info=on,l3-cache=off,hv-relaxed=on,hv-vapic=on,hv-spinlocks=0x1fff,hv-vpindex=on,hv-runtime=on,hv-synic=on,hv-stimer=on,hv-stimer-direct=on,hv-reset=on,hv-frequencies=on,hv-tlbflush=on,hv-ipi=on,hv-time=on,hv-avic=on",
+      "after": "-cpu host,migratable=off,invtsc=on,host-cache-info=on,l3-cache=off,kvm=off,hypervisor=off"
+    },
+    {
+      "id": "kiln-rp0",
+      "before": "-device pcie-root-port,id=kiln-rp0,bus=pcie.0,chassis=1,port=0x10,addr=0x2.0,multifunction=on",
+      "after": "-device pcie-root-port,id=kiln-rp0,bus=pcie.0,chassis=1,port=0x10,addr=0x2.0,multifunction=on,x-id-vendor=0x1022,x-id-device=0x1483,x-id-subvendor=0x1462,x-id-subdevice=0x7d91"
+    },
+    {
+      "id": "kiln-rp1",
+      "before": "-device pcie-root-port,id=kiln-rp1,bus=pcie.0,chassis=2,port=0x11,addr=0x2.1",
+      "after": "-device pcie-root-port,id=kiln-rp1,bus=pcie.0,chassis=2,port=0x11,addr=0x2.1,x-id-vendor=0x1022,x-id-device=0x1483,x-id-subvendor=0x1462,x-id-subdevice=0x7d91"
+    },
+    {
+      "id": "kiln-rp2",
+      "before": "-device pcie-root-port,id=kiln-rp2,bus=pcie.0,chassis=3,port=0x12,addr=0x2.2",
+      "after": "-device pcie-root-port,id=kiln-rp2,bus=pcie.0,chassis=3,port=0x12,addr=0x2.2,x-id-vendor=0x1022,x-id-device=0x1483,x-id-subvendor=0x1462,x-id-subdevice=0x7d91"
+    },
+    {
+      "id": "kiln-xhci",
+      "before": "-device qemu-xhci,id=kiln-xhci,p2=8,p3=8,bus=kiln-rp0",
+      "after": "-device qemu-xhci,id=kiln-xhci,p2=8,p3=8,bus=kiln-rp0,x-id-vendor=0x1022,x-id-device=0x15b7,x-id-subvendor=0x1462,x-id-subdevice=0x7d91"
+    }
+  ],
+  "notes": [
+    "warn plugin.warning: MSI 是台式机，处理器 AMD Ryzen 9 7945HX with Radeon Graphics 是笔记本用的，两者对不上；不影响使用"
+  ]
+}

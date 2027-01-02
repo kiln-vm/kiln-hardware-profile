@@ -1,0 +1,24 @@
+{
+  "cpu": {
+    "vendor": "amd",
+    "model_name": "AMD Ryzen 9 7945HX with Radeon Graphics",
+    "flags": ["constant_tsc", "nonstop_tsc", "x2apic", "svm"],
+    "cpus": [
+      {"id": 0, "online": true, "package": 0, "die": 0, "core": 0, "siblings": [0, 1], "l3": [0, 1, 2, 3, 4, 5], "rank": 200, "governor": "performance"},
+      {"id": 1, "online": true, "package": 0, "die": 0, "core": 0, "siblings": [0, 1], "l3": [0, 1, 2, 3, 4, 5], "rank": 200, "governor": "performance"},
+      {"id": 2, "online": true, "package": 0, "die": 0, "core": 1, "siblings": [2, 3], "l3": [0, 1, 2, 3, 4, 5], "rank": 190, "governor": "performance"},
+      {"id": 3, "online": true, "package": 0, "die": 0, "core": 1, "siblings": [2, 3], "l3": [0, 1, 2, 3, 4, 5], "rank": 190, "governor": "performance"},
+      {"id": 4, "online": true, "package": 0, "die": 0, "core": 2, "siblings": [4, 5], "l3": [0, 1, 2, 3, 4, 5], "rank": 180, "governor": "performance"},
+      {"id": 5, "online": true, "package": 0, "die": 0, "core": 2, "siblings": [4, 5], "l3": [0, 1, 2, 3, 4, 5], "rank": 180, "governor": "performance"}
+    ]
+  },
+  "memory": {"total_mib": 16384, "hugepages_2m_total": 0, "hugepages_2m_free": 0},
+  "kvm": {"available": true, "module": "kvm_amd", "halt_poll_ns": 50000, "apicv": true, "nested": true},
+  "iommu": {"enabled": true, "groups": 1},
+  "pci": [],
+  "usb": [],
+  "firmware": [],
+  "kernel": {"release": "6.12.0", "cmdline": {}},
+  "bridge_allow": [],
+  "problems": []
+}

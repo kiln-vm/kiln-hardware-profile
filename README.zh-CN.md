@@ -43,12 +43,12 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 
 | | |
 | :--- | :--- |
-| 版本 | `v1.4.0`（`hardware-profile/plugin.toml`） |
+| 版本 | `v1.5.0`（`hardware-profile/plugin.toml`） |
 | 类型 | Kiln 计划插件，`plan_version = 2`，`timeout_ms = 5000` |
 | 语言 | Python 3.10+，只用标准库（`hardware-profile/hardware-profile.py`） |
 | 平台 | Linux 上的 Kiln，x86_64 `q35` 客户机 |
 | 配套 | `engine = "kiln-qemu"` 用 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) 补丁 `0002`，`virtualization` 另用 `0004`；`engine = "stock"` 用上游 QEMU；[kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) 读取 `-fw_cfg` 键 |
-| 验证基线 | Kiln `v0.9.3` + kiln-qemu `v1.2.2` + kiln-ovmf `v1.1.0`（见 [ROADMAP.md](ROADMAP.md)），20/20 个测试用例通过 |
+| 验证基线 | Kiln `v0.11.0` + kiln-qemu `v1.2.2` + kiln-ovmf `v1.1.0`（见 [ROADMAP.md](ROADMAP.md)），22/22 个测试用例通过 |
 | 许可证 | [Apache-2.0](LICENSE) |
 
 ## 功能特性
@@ -119,6 +119,9 @@ QEMU 启动计划，把一套前后一致的 OEM 硬件身份写进去：SMBIOS�
 
 - **5 套 OEM 预设**（`lenovo-legion`、`asus-rog`、`msi-mpg`、`gigabyte-aorus`、`dell-xps`），外加按种子从中挑选一套的
   `auto`（别名 `random`），以及从空白开始、只应用你写的分节的 `custom`。详见下方[预设一览](#预设一览)。
+- **用命令换品牌。** 插件向 Kiln 提供 `lenovo`、`asus`、`msi`、`gigabyte`、`dell` 五个品牌：
+  `kiln vm identity create <虚拟机> --brand dell` 生成一套新编号并换成这个品牌的预设，
+  `kiln vm identity use <虚拟机> <序号>` 换回以前的那台电脑。
 - **一个种子，一套身份。** 每一次选择都是 `SHA-256(seed ‖ 0x00 ‖ "kiln-hardware-profile-v1:" ‖ label)`。种子取
   `config.seed`，没有时取计划的 `identity.uuid`。不用随机数、时钟和网络；`kiln plugin test` 会把每个用例跑两遍来确认。
 - **显式分节优先。** `smbios`、`acpi`、`pci`、`disks`、`cpu`、`virtualization`、`audit` 会合并覆盖在预设之上，可以逐个键微调预设。
@@ -206,6 +209,10 @@ flowchart TB
 整机型号和主板按宿主机 CPU 厂商分 AMD、Intel 两组选取。电池表说明见
 [hardware-profile/assets/README.md](hardware-profile/assets/README.md)。
 
+虚拟机配置里的 `[identity] brand`（由 `kiln vm identity` 写入）按品牌选用其中一套，优先于 `preset`：
+`lenovo` → `lenovo-legion`、`asus` → `asus-rog`、`msi` → `msi-mpg`、`gigabyte` → `gigabyte-aorus`、
+`dell` → `dell-xps`。`config` 里的其他字段照常生效。
+
 ### 层映射
 
 <picture>
@@ -231,11 +238,11 @@ flowchart TB
 硬错误是与 OEM 身份矛盾的值：SMBIOS 字段、ACPI OEM ID、`opt/org.kiln/*` 的值或存储设备的型号/序列号/NQN 中出现
 `QEMU`、`BOCHS`、`BXPC`、`SEABIOS`、`RED HAT`、`REDHAT`、`VIRTIO`、`OVMF` 字样，以及子系统或 `x-id-*` 覆写中出现
 PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合，例如 Type 1 厂商是联想而 SubVendor 不是 `0x17aa`，
-或 `vfio-pci` 直通设备与 Kiln 的虚拟显卡同时存在。插件的提示信息为中文。
+台式机预设配了笔记本处理器的名字，或 `vfio-pci` 直通设备与 Kiln 的虚拟显卡同时存在。插件的提示信息为中文。
 
 ## 运行效果
 
-以下画面都是 Kiln `v0.9.3` 与本插件 `v1.4.0` 的真实输出（标 `…` 处有删节，长行按终端宽度折行，临时路径替换成了
+以下画面都是 Kiln `v0.11.0` 与本插件 `v1.5.0` 的真实输出（标 `…` 处有删节，长行按终端宽度折行，临时路径替换成了
 安装路径）。
 
 **测试用例**：在仓库根目录运行，每个用例在 Kiln 的插件沙箱里跑两遍。
@@ -243,12 +250,12 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-plugin-test-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/term-plugin-test-light.svg">
-  <img alt="kiln plugin test hardware-profile：20 个通过，0 个失败" src="docs/images/term-plugin-test-light.svg">
+  <img alt="kiln plugin test hardware-profile：22 个通过，0 个失败" src="docs/images/term-plugin-test-light.svg">
 </picture>
 
 **计划预览**：一台使用 `preset = "lenovo-legion"`、`engine = "kiln-qemu"` 的 Windows 虚拟机。`set by plugins` 一节列出
-插件新增或修改的每个参数；`identity` 一节是 Kiln 自己生成、随后被插件替换的序列号和 MAC（`7a:43:9b:…` 带本地管理位，
-因此换成了预设中联想 OUI 下的 `c8:5b:76:…`）。
+插件新增或修改的每个参数；`identity` 一节是客户机看到的那台电脑。其中的 MAC `c8:5b:76:…` 用的是预设里联想的 OUI，
+Kiln 自己生成的是 `7a:43:9b:…`，带本地管理位。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-plan-dark.svg">
@@ -274,7 +281,8 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 </picture>
 
 **审计**：直接规划两个测试用例。第一个得到两条警告（设了 `hypervisor=off` 但 `hv-*` 仍在；厂商是联想而 SubVendor
-是华硕的 `0x1043`）；第二个设了 `audit.strict = true`，厂商写成 `QEMU Standard`，计划不能启动。
+是华硕的 `0x1043`）；第二个设了 `audit.strict = true`，厂商写成 `QEMU Standard`，
+还用了厂商 ID `0x1af4`，计划不能启动。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-audit-dark.svg">
@@ -286,14 +294,14 @@ PCI 厂商 ID `0x1af4`、`0x1b36`、`0x1234`。警告指出彼此不搭的组合
 
 | 组件 | 版本 | 说明 |
 | :--- | :--- | :--- |
-| [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+（Plan v2、插件选项白名单） | `[[network]] model = "igb"` 需 `v0.9.2`+；已在 `v0.10.0` 上验证 |
+| [Kiln](https://github.com/kiln-vm/kiln) | `v0.11.0`+ | 更早的版本不认识 `plugin.toml` 里的 `brands`，会拒绝这个插件，所以先升级 Kiln；它们可以用本插件的 `v1.4.0` |
 | Python | 宿主机 3.10+ | 只用标准库；通过 `#!/usr/bin/env python3` 启动 |
 | QEMU | 推荐 [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) `v1.1.4` 及以上，默认的 `engine = "kiln-qemu"` 需要它 | 更早的 kiln-qemu 不认识 `processor-characteristics` 和 `error-correction`，虚拟机启动不了；`virtualization` 需要 `v1.2.0` 及以上；`engine = "stock"` 可用上游 QEMU，但会跳过补丁新增的参数 |
 | 固件 | 推荐 [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0` 及以上 | 读取 `opt/org.kiln/*` 键；设 `acpi.fw_cfg = false` 可不写这些键 |
 | 机型 | x86_64，`q35` | 插件修改 Kiln 的 `machine`、`cpu` 和设备参数 |
 
-以 root 身份通过 systemd 运行 kilnd 时，服务单元要放行插件沙箱。Kiln `v0.10.0` 起自带的单元已经放行，更早的版本要自己加
-drop-in，见 [ROADMAP.md §4](ROADMAP.md#4-部署运维注意)。
+以 root 身份通过 systemd 运行 kilnd 时，服务单元要放行插件沙箱。Kiln 自带的单元已经放行，自己写 drop-in 时要保留，
+见 [ROADMAP.md §4](ROADMAP.md#4-部署运维注意)。
 
 ## 安装
 
@@ -303,9 +311,9 @@ Kiln 要求插件目录名与 `plugin.toml` 中的 `name = "hardware-profile"` �
 **从发行包安装**（每个版本附带压缩包和 `SHA256SUMS.txt`）：
 
 ```bash
-gh release download v1.4.0 -R kiln-vm/kiln-hardware-profile
+gh release download v1.5.0 -R kiln-vm/kiln-hardware-profile
 sha256sum -c SHA256SUMS.txt
-tar -xzf kiln-hardware-profile-v1.4.0.tar.gz
+tar -xzf kiln-hardware-profile-v1.5.0.tar.gz
 sudo kiln plugin install ./hardware-profile
 ```
 
@@ -314,7 +322,7 @@ sudo kiln plugin install ./hardware-profile
 ```bash
 git clone https://github.com/kiln-vm/kiln-hardware-profile.git
 cd kiln-hardware-profile
-kiln plugin test hardware-profile          # 20 个用例，不需要 root，也不需要 kilnd
+kiln plugin test hardware-profile          # 22 个用例，不需要 root，也不需要 kilnd
 sudo kiln plugin install hardware-profile  # → /usr/lib/kiln/plugins/hardware-profile
 kiln plugin list                           # 确认 kilnd 接受它
 ```
@@ -340,13 +348,21 @@ kiln plan win11 --argv                            # 只看 QEMU 命令行
 kiln plan win11 --skip-plugin hardware-profile    # 不跑插件时 Kiln 自己的计划
 ```
 
+以后要换一整台电脑，虚拟机开着也能执行，下次启动生效：
+
+```bash
+kiln vm identity list win11                       # 用过的所有身份，和可以选的品牌
+kiln vm identity create win11 --brand dell        # 一套新编号，换成另一个品牌
+kiln vm identity use win11 1                      # 换回第一套
+```
+
 常见写法：
 
 ```toml
 # 上游 QEMU：只写 stock 参数，一条警告列出跳过的内容
 config = { preset = "asus-rog", engine = "stock" }
 
-# 由种子挑选预设，并固定种子，换了虚拟机 UUID 身份也不变
+# 由种子挑选预设，并固定种子，虚拟机换了身份编号也不变
 config = { preset = "auto", seed = "office-pc-07" }
 
 # 要在客户机里再开虚拟机：加上 AMD IOMMU，ASID 数量按宿主机的写
@@ -399,9 +415,9 @@ strip_hyperv = true
 
 | 字段 | 取值 | 默认值 |
 | :--- | :--- | :--- |
-| `preset` | `lenovo-legion`、`asus-rog`、`msi-mpg`、`gigabyte-aorus`、`dell-xps`、`auto`、`random`、`custom` | 写了 `smbios`/`acpi`/`pci`/`disks`/`cpu`/`virtualization` 任一分节时为 `custom`，否则必填 |
+| `preset` | `lenovo-legion`、`asus-rog`、`msi-mpg`、`gigabyte-aorus`、`dell-xps`、`auto`、`random`、`custom` | 写了 `smbios`/`acpi`/`pci`/`disks`/`cpu`/`virtualization` 任一分节时为 `custom`，否则必填；有 `[identity] brand` 时以它为准，可以不写 |
 | `engine` | `"kiln-qemu"`、`"stock"` | `"kiln-qemu"` |
-| `seed` | 可打印 ASCII，最长 128 字符 | 计划的 `identity.uuid` |
+| `seed` | 可打印 ASCII，最长 128 字符；在这里写了之后，`kiln vm identity` 能换品牌，换不了编号 | 计划的 `identity.uuid` |
 | `preserve_kiln_serials` | `true` / `false`：保留 Kiln 的整机、主板、机箱序列号 | `false` |
 
 ### `smbios`
@@ -499,10 +515,10 @@ net0 = { vendor_id = "0x8086", device_id = "0x15fa" }
 
 | 仓库 | 角色 | 最新版本 | 语言 |
 | :--- | :--- | :--- | :--- |
-| [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.10.0 | Rust |
+| [kiln](https://github.com/kiln-vm/kiln) | 编排器：`kilnd` 守护进程 + `kiln` 命令行 | v0.11.0 | Rust |
 | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + 按类别划分的补丁 | v1.2.2 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | 动态 OEM UEFI 固件（edk2-stable202611） | v1.1.1 | EDK II / Python |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.4.0 | Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 插件：一致的 OEM 硬件身份 | v1.5.0 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows 客户机身份与一致性检查工具 | v1.2.0 | Go |
 
 ## 文档
@@ -534,6 +550,8 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 | `igb-16g-ram` | `pci.nic.model = "igb"` 与 16 GiB 内存档 |
 | `custom-override-and-cpu` | 显式给出 SMBIOS、ACPI、PCI、`by_id` 磁盘和 CPU 字段的 `custom` 档案 |
 | `preset-smbios-override` | 用自己的值覆盖预设的 `uefi`、处理器特征、内存位宽和纠错类型 |
+| `brand-over-preset` | `[identity] brand = "dell"` 优先于 `preset = "lenovo-legion"`；`config` 里的其他字段照常生效 |
+| `brand-laptop-cpu-in-desktop` | 只有品牌、没有 `config`；宿主机是笔记本处理器时，台式机品牌给出警告 |
 | `passthrough-vga-warn` | `cpu.mode = "keep"`；VFIO 直通与虚拟显卡并存时警告 |
 | `brand-mismatch-warn` | 联想厂商配华硕 SubVendor；`hide_hypervisor` 时仍有 `hv-*` |
 | `strict-audit-fail` | `audit.strict = true` 时，出现 `QEMU` 字样或虚拟化平台的厂商 ID 就失败 |
@@ -556,10 +574,10 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 ```text
 kiln-hardware-profile/
 ├── hardware-profile/              可安装的插件（目录名 = 插件名）
-│   ├── plugin.toml                清单：版本 1.4.0、plan_version 2、超时 5000 ms
+│   ├── plugin.toml                清单：版本 1.5.0、plan_version 2、超时 5000 ms
 │   ├── hardware-profile.py        插件全部代码：目录数据、各层、引擎模式、审计
 │   ├── assets/                    8 个电池 SSDT（.aml）+ README.md
-│   └── tests/                     20 个测试用例（vm.toml、host.json、expect.json）
+│   └── tests/                     22 个测试用例（vm.toml、host.json、expect.json）
 ├── docs/images/                   README 图片（浅色与深色）
 ├── README.md                      English
 ├── README.zh-CN.md                简体中文（本文件）

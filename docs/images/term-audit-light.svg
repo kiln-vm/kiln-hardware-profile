@@ -40,6 +40,6 @@
 <text x="20" y="387.25" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#6e7781">…</tspan></text>
 <text x="20" y="406" class="mono" font-size="12.5" xml:space="preserve"><tspan font-weight="700" fill="#1f2328">notes</tspan></text>
 <text x="20" y="424.75" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#1f2328">  </tspan><tspan fill="#cf222e">error</tspan><tspan fill="#1f2328"> 插件 hardware-profile 失败：退出码 1：硬件身份严格体检未通过：SMBIOS type=1 manufacturer 包含虚拟化字样 </tspan></text>
-<text x="20" y="443.5" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#1f2328">QEMU（QEMU Standard） [plugin:hardware-profile]</tspan></text>
+<text x="20" y="443.5" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#1f2328">QEMU（QEMU Standard）；-global ich9-ahci.x-id-vendor=0x1af4 为虚拟化默认厂商 ID [plugin:hardware-profile]</tspan></text>
 <text x="20" y="462.25" class="mono" font-size="12.5" xml:space="preserve"><tspan fill="#1f2328">  </tspan><tspan fill="#6e7781">…</tspan></text>
 </svg>

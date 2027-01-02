@@ -1,0 +1,33 @@
+# `[identity] brand` wins over the preset; the other config keys still apply.
+schema = 2
+name = "win11-brand"
+
+[guest]
+os = "windows"
+
+[cpu]
+cores = 2
+threads = 2
+
+[memory]
+size = "8G"
+
+[display]
+type = "none"
+
+[[disk]]
+id = "disk0"
+path = "/var/lib/kiln/images/win11-brand.qcow2"
+boot = 1
+
+[[network]]
+id = "net0"
+mode = "user"
+
+[identity]
+seed = "9999999999999999999999999999999999999999999999999999999999999999"
+brand = "dell"
+
+[[plugin]]
+name = "hardware-profile"
+config = { preset = "lenovo-legion", smbios = { system = { version = "A01" } } }

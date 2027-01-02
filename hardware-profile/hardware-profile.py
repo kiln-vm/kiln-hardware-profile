@@ -27,6 +27,9 @@ import sys
 
 # ---------------------------------------------------------------------------
 # Reference hardware catalog (deterministic, CPU-architecture & chassis coherent)
+#
+# The seed picks from these lists: adding, removing or reordering entries gives
+# existing VMs another computer.
 # ---------------------------------------------------------------------------
 
 OEM_TEMPLATES = {
@@ -92,7 +95,7 @@ OEM_TEMPLATES = {
         "serial_style": "asus",
     },
     "msi-mpg": {
-        "label": "MSI MAG",
+        "label": "MSI",
         "oem_id": "ALASKA",
         "bios_vendor": "American Megatrends International, LLC.",
         "bios_releases": [
@@ -182,6 +185,15 @@ OEM_TEMPLATES = {
 }
 
 PRESET_ORDER = ["lenovo-legion", "asus-rog", "msi-mpg", "gigabyte-aorus", "dell-xps"]
+
+# `brands` in plugin.toml: what `[identity] brand` may say -> the preset it stands for
+BRAND_PRESETS = {
+    "lenovo": "lenovo-legion",
+    "asus": "asus-rog",
+    "msi": "msi-mpg",
+    "gigabyte": "gigabyte-aorus",
+    "dell": "dell-xps",
+}
 
 NVME_PROFILES = [
     {"model": "SAMSUNG MZVL2512HCJQ-00B00", "fw": "GXA7601Q", "vendor_id": "0x144d", "device_id": "0xa80a", "nqn_vendor": "samsung", "ser_prefix": "S64G", "ser_len": 15},
@@ -332,6 +344,9 @@ TOP_KEYS = {
 }
 
 HEX16_RE = re.compile(r"^0[xX]([0-9a-fA-F]{1,4})$")
+# The model number in a processor's name and the letters after it: 7945HX, 1165G7, 13700K, 7600
+CPU_MODEL_RE = re.compile(r"(?<![A-Z0-9])\d{3,5}([A-Z][A-Z0-9]*)?(?![A-Z0-9])")
+LAPTOP_CPU_SUFFIX_RE = re.compile(r"H|HK|HQ|HS|HX|HX3D|U|P|V|Y|G[1-7]")
 RELEASE_RE = re.compile(r"^\d+\.\d+$")
 ASSET_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
@@ -572,6 +587,17 @@ def usable_host_cpu_model(host: dict) -> str | None:
     if not all(" " <= c <= "~" for c in model) or len(model) > 96:
         return None
     return model
+
+
+def is_laptop_cpu(name: str) -> bool | None:
+    """Whether a Ryzen or Core processor is one for laptops; None for any other name."""
+    u = name.upper()
+    if "RYZEN AI" in u:
+        return True
+    model = CPU_MODEL_RE.search(u)
+    if model is None or not ("RYZEN" in u or "CORE(TM)" in u):
+        return None
+    return LAPTOP_CPU_SUFFIX_RE.fullmatch(model.group(1) or "") is not None
 
 
 def merge_dict(base: dict, override: dict | None) -> dict:
@@ -1759,17 +1785,18 @@ def find_virt_marker(text: str) -> str | None:
 
 def run_audit(
     args: list[dict],
-    audit_cfg: dict,
+    profile: dict,
     tmpl: dict | None,
     deriver: Deriver,
     warnings: list[str],
 ) -> None:
-    if not audit_cfg.get("enabled", True):
+    if not profile["audit"].get("enabled", True):
         return
-    strict = audit_cfg.get("strict", False)
+    strict = profile["audit"].get("strict", False)
     hard_issues: list[str] = []
 
     sys_mfr = ""
+    cpu_name = ""
     global_subvendor = ""
     has_vfio = False
     has_virtual_vga = False
@@ -1780,6 +1807,8 @@ def run_audit(
             stype = get_opt(opts, "type")
             if stype == "1":
                 sys_mfr = get_opt(opts, "manufacturer") or sys_mfr
+            elif stype == "4":
+                cpu_name = get_opt(opts, "version") or cpu_name
             for k, v in opts:
                 if k in ("vendor", "manufacturer", "product", "version", "sku", "family", "part", "serial"):
                     bad = find_virt_marker(v)
@@ -1850,6 +1879,17 @@ def run_audit(
             "检测到同时配置了 PCIe 直通设备与虚拟显卡（kiln-vga）；日常直通独显使用时建议在 vm.toml 中设 [display] type = \"none\""
         )
 
+    # Kind of computer <-> processor coherence, unless the kind was set by hand
+    laptop_cpu = is_laptop_cpu(cpu_name)
+    if tmpl and laptop_cpu is not None:
+        chassis_type = (profile["smbios"].get("chassis") or {}).get("chassis_type")
+        laptop = tmpl["chassis_type"] == 10
+        if chassis_type == tmpl["chassis_type"] and laptop_cpu != laptop:
+            kinds = {True: "笔记本", False: "台式机"}
+            warnings.append(
+                f"{tmpl['label']} 是{kinds[laptop]}，处理器 {cpu_name} 是{kinds[laptop_cpu]}用的，两者对不上；不影响使用"
+            )
+
     # Brand <-> PCI SubVendor coherence
     if sys_mfr and global_subvendor:
         u_mfr = sys_mfr.upper()
@@ -1883,15 +1923,20 @@ def main() -> None:
         fail(f"不支持的计划格式版本：{data.get('plan_version')}（本插件需要 plan_version = 2）")
 
     plugin_name = (data.get("plugin") or {}).get("name") or "hardware-profile"
+    plan = data["plan"]
+    # `[identity] brand`; one that is not in the table is meant for another plugin
+    brand_preset = BRAND_PRESETS.get((plan.get("identity") or {}).get("brand"))
     raw_config = data.get("config")
-    if not isinstance(raw_config, dict) or not raw_config:
+    if raw_config is None and brand_preset:
+        raw_config = {}
+    if not isinstance(raw_config, dict) or not (raw_config or brand_preset):
         fail(
             '缺少插件配置，例如 config = { preset = "lenovo-legion", engine = "kiln-qemu" }'
         )
 
     user_cfg = validate_user_config(raw_config)
     has_explicit_sections = any(k in user_cfg for k in ("smbios", "acpi", "pci", "disks", "cpu", "virtualization"))
-    preset = user_cfg.get("preset")
+    preset = brand_preset or user_cfg.get("preset")
     if preset is None:
         if has_explicit_sections:
             preset = "custom"
@@ -1904,7 +1949,6 @@ def main() -> None:
     engine = user_cfg.get("engine", "kiln-qemu")
     is_kiln_qemu = engine == "kiln-qemu"
 
-    plan = data["plan"]
     host = data.get("host") or {}
     assets_dir = data.get("assets_dir")
     warnings: list[str] = []
@@ -1958,7 +2002,7 @@ def main() -> None:
             + "、".join(skipped_options)
         )
 
-    run_audit(args, profile["audit"], tmpl, deriver, warnings)
+    run_audit(args, profile, tmpl, deriver, warnings)
 
     json.dump({"plan": plan, "warnings": warnings}, sys.stdout, ensure_ascii=False)
 

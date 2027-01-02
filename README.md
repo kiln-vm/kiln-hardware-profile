@@ -53,12 +53,12 @@ on stdout. It keeps no state: the same VM and configuration always produce the s
 
 | | |
 | :--- | :--- |
-| Version | `v1.4.0` (`hardware-profile/plugin.toml`) |
+| Version | `v1.5.0` (`hardware-profile/plugin.toml`) |
 | Kind | Kiln plan plugin, `plan_version = 2`, `timeout_ms = 5000` |
 | Language | Python 3.10+, standard library only (`hardware-profile/hardware-profile.py`) |
 | Platform | Kiln on Linux, x86_64 `q35` guests |
 | Pairs with | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) patch `0002` for `engine = "kiln-qemu"`, plus `0004` for `virtualization`; upstream QEMU for `engine = "stock"`; [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) reads the `-fw_cfg` keys |
-| Tested baseline | Kiln `v0.9.3` + kiln-qemu `v1.2.2` + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 20/20 fixtures |
+| Tested baseline | Kiln `v0.11.0` + kiln-qemu `v1.2.2` + kiln-ovmf `v1.1.0` ([ROADMAP.md](ROADMAP.md)), 22/22 fixtures |
 | License | [Apache-2.0](LICENSE) |
 
 ## Features
@@ -142,6 +142,9 @@ Limits:
 - **Five OEM presets** (`lenovo-legion`, `asus-rog`, `msi-mpg`, `gigabyte-aorus`, `dell-xps`) plus `auto` (alias
   `random`), which picks one of them from the seed, and `custom`, which starts empty and applies only the sections you
   write. See the [preset gallery](#presets) below.
+- **Brand by command.** The plugin offers Kiln the brands `lenovo`, `asus`, `msi`, `gigabyte` and `dell`, so
+  `kiln vm identity create <vm> --brand dell` gives a VM new numbers and that brand's preset, and
+  `kiln vm identity use <vm> <number>` brings an earlier computer back.
 - **One seed, one identity.** Every choice is `SHA-256(seed ‖ 0x00 ‖ "kiln-hardware-profile-v1:" ‖ label)`. The seed
   is `config.seed`, else the plan's `identity.uuid`. No random numbers, clock or network are used, and
   `kiln plugin test` runs every fixture twice to confirm it.
@@ -235,6 +238,10 @@ flowchart TB
 Models and boards are chosen per host CPU vendor (AMD or Intel lists). The battery tables are described in
 [hardware-profile/assets/README.md](hardware-profile/assets/README.md).
 
+`[identity] brand` in the VM configuration, which `kiln vm identity` writes, picks one of the five by brand and wins
+over `preset`: `lenovo` → `lenovo-legion`, `asus` → `asus-rog`, `msi` → `msi-mpg`, `gigabyte` → `gigabyte-aorus`,
+`dell` → `dell-xps`. Your other `config` keys still apply.
+
 ### Layer map
 
 <picture>
@@ -260,12 +267,13 @@ Everything else is upstream QEMU syntax and is written with either engine.
 Hard issues are values that contradict an OEM identity: the strings `QEMU`, `BOCHS`, `BXPC`, `SEABIOS`, `RED HAT`,
 `REDHAT`, `VIRTIO` or `OVMF` in SMBIOS fields, ACPI OEM IDs, `opt/org.kiln/*` values or storage model/serial/NQN, and the
 PCI vendor IDs `0x1af4`, `0x1b36`, `0x1234` in subsystem or `x-id-*` overrides. Warnings flag combinations that do not
-fit together, such as a Lenovo Type 1 manufacturer with a non-`0x17aa` SubVendor, or a `vfio-pci` passthrough device
-next to Kiln's virtual VGA. The plugin's messages are written in Chinese.
+fit together, such as a Lenovo Type 1 manufacturer with a non-`0x17aa` SubVendor, a desktop preset with the name of a
+laptop processor, or a `vfio-pci` passthrough device next to Kiln's virtual VGA. The plugin's messages are written in
+Chinese.
 
 ## In action
 
-All pictures below are real output from Kiln `v0.9.3` and this plugin `v1.4.0` (lines cut where marked `…`, long
+All pictures below are real output from Kiln `v0.11.0` and this plugin `v1.5.0` (lines cut where marked `…`, long
 lines wrapped at the terminal width, scratch paths replaced with the installed paths).
 
 **Fixture tests**: run from the repository root; every case runs twice in Kiln's plugin sandbox.
@@ -273,13 +281,13 @@ lines wrapped at the terminal width, scratch paths replaced with the installed p
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-plugin-test-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/term-plugin-test-light.svg">
-  <img alt="kiln plugin test hardware-profile: 20 passed, 0 failed" src="docs/images/term-plugin-test-light.svg">
+  <img alt="kiln plugin test hardware-profile: 22 passed, 0 failed" src="docs/images/term-plugin-test-light.svg">
 </picture>
 
 **Plan preview** of a Windows VM with `preset = "lenovo-legion"`, `engine = "kiln-qemu"`. The `set by plugins`
-section lists each argument the plugin added or changed; `identity` shows the serials and MAC Kiln itself generated,
-which the plugin replaced (`7a:43:9b:…` has the locally-administered bit set, so it became `c8:5b:76:…`, a Lenovo
-OUI from the preset).
+section lists each argument the plugin added or changed; `identity` shows the computer the guest sees. Its MAC
+`c8:5b:76:…` is in a Lenovo OUI from the preset; the one Kiln itself generated, `7a:43:9b:…`, has the
+locally-administered bit set.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-plan-dark.svg">
@@ -306,7 +314,7 @@ The same VM with `kiln plan win11 --skip-plugin hardware-profile` and without:
 
 **Audit**: two fixtures planned directly. The first gets two warnings (a `hypervisor=off` with `hv-*` still present,
 and a Lenovo manufacturer with the ASUS SubVendor `0x1043`); the second sets `audit.strict = true` with a
-`QEMU Standard` manufacturer, so the plan cannot start.
+`QEMU Standard` manufacturer and the vendor ID `0x1af4`, so the plan cannot start.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/term-audit-dark.svg">
@@ -318,14 +326,14 @@ and a Lenovo manufacturer with the ASUS SubVendor `0x1043`); the second sets `au
 
 | Component | Version | Notes |
 | :--- | :--- | :--- |
-| [Kiln](https://github.com/kiln-vm/kiln) | `v0.9.0`+ (Plan v2, plugin option whitelist) | `v0.9.2`+ for `[[network]] model = "igb"`; tested with `v0.10.0` |
+| [Kiln](https://github.com/kiln-vm/kiln) | `v0.11.0`+ | older versions do not know `brands` in `plugin.toml` and refuse the plugin: update Kiln first; they work with `v1.4.0` of this plugin |
 | Python | 3.10+ on the host | standard library only; started via `#!/usr/bin/env python3` |
 | QEMU | recommended: [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) `v1.1.4`+, required for `engine = "kiln-qemu"` (the default) | older kiln-qemu versions reject `processor-characteristics` and `error-correction`, so the VM does not start; `virtualization` needs `v1.2.0`+; upstream QEMU works with `engine = "stock"`, which skips the patched options |
 | Firmware | recommended: [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) `v1.1.0`+ | reads the `opt/org.kiln/*` keys; set `acpi.fw_cfg = false` to omit them |
 | Machine | x86_64, `q35` | the plugin edits Kiln's `machine`, `cpu` and device arguments |
 
-When kilnd runs as root under systemd, its unit must allow the plugin sandbox. The unit shipped with Kiln
-`v0.10.0`+ does; older versions need a drop-in, see [ROADMAP.md §4](ROADMAP.md#4-部署运维注意) (Chinese).
+When kilnd runs as root under systemd, its unit must allow the plugin sandbox. The unit shipped with Kiln does; a
+drop-in of your own must keep it that way, see [ROADMAP.md §4](ROADMAP.md#4-部署运维注意) (Chinese).
 
 ## Installation
 
@@ -335,9 +343,9 @@ plugin is the `hardware-profile/` subdirectory.
 **From a release** (each release ships a tarball and `SHA256SUMS.txt`):
 
 ```bash
-gh release download v1.4.0 -R kiln-vm/kiln-hardware-profile
+gh release download v1.5.0 -R kiln-vm/kiln-hardware-profile
 sha256sum -c SHA256SUMS.txt
-tar -xzf kiln-hardware-profile-v1.4.0.tar.gz
+tar -xzf kiln-hardware-profile-v1.5.0.tar.gz
 sudo kiln plugin install ./hardware-profile
 ```
 
@@ -346,7 +354,7 @@ sudo kiln plugin install ./hardware-profile
 ```bash
 git clone https://github.com/kiln-vm/kiln-hardware-profile.git
 cd kiln-hardware-profile
-kiln plugin test hardware-profile          # 20 fixtures, no root and no kilnd needed
+kiln plugin test hardware-profile          # 22 fixtures, no root and no kilnd needed
 sudo kiln plugin install hardware-profile  # → /usr/lib/kiln/plugins/hardware-profile
 kiln plugin list                           # check that kilnd accepts it
 ```
@@ -372,13 +380,21 @@ kiln plan win11 --argv                            # only the QEMU command line
 kiln plan win11 --skip-plugin hardware-profile    # Kiln's plan without the plugin
 ```
 
+Change the whole computer later, also while the VM runs; it applies from the next start:
+
+```bash
+kiln vm identity list win11                       # every identity it has had, and the brands
+kiln vm identity create win11 --brand dell        # new numbers, another brand
+kiln vm identity use win11 1                      # back to the first one
+```
+
 Common variations:
 
 ```toml
 # Upstream QEMU: only stock options, one warning lists what was skipped
 config = { preset = "asus-rog", engine = "stock" }
 
-# Pick a preset from the seed, and fix the seed so the identity survives a new VM UUID
+# Pick a preset from the seed, and fix the seed so the numbers stay whatever the VM's identity is
 config = { preset = "auto", seed = "office-pc-07" }
 
 # To run virtual machines inside the guest: an AMD IOMMU, and as many ASIDs as the host has
@@ -431,9 +447,9 @@ a named preset (or `auto`) uses; in `custom` mode a section has no effect unless
 
 | Key | Values | Default |
 | :--- | :--- | :--- |
-| `preset` | `lenovo-legion`, `asus-rog`, `msi-mpg`, `gigabyte-aorus`, `dell-xps`, `auto`, `random`, `custom` | `custom` if any of `smbios`/`acpi`/`pci`/`disks`/`cpu`/`virtualization` is given, otherwise required |
+| `preset` | `lenovo-legion`, `asus-rog`, `msi-mpg`, `gigabyte-aorus`, `dell-xps`, `auto`, `random`, `custom` | `custom` if any of `smbios`/`acpi`/`pci`/`disks`/`cpu`/`virtualization` is given, otherwise required, unless `[identity] brand` is set, which wins |
 | `engine` | `"kiln-qemu"`, `"stock"` | `"kiln-qemu"` |
-| `seed` | printable ASCII, up to 128 chars | the plan's `identity.uuid` |
+| `seed` | printable ASCII, up to 128 chars; with one set here, `kiln vm identity` changes the brand but not the numbers | the plan's `identity.uuid` |
 | `preserve_kiln_serials` | `true` / `false`: keep Kiln's system, board and chassis serials | `false` |
 
 ### `smbios`
@@ -532,10 +548,10 @@ the VM does not start.
 
 | Repository | Role | Latest | Language |
 | :--- | :--- | :--- | :--- |
-| [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.10.0 | Rust |
+| [kiln](https://github.com/kiln-vm/kiln) | Orchestrator: `kilnd` daemon + `kiln` CLI | v0.11.0 | Rust |
 | [kiln-qemu](https://github.com/kiln-vm/kiln-qemu) | QEMU 11.1.4 + patches by category | v1.2.2 | C |
 | [kiln-ovmf](https://github.com/kiln-vm/kiln-ovmf) | Dynamic OEM UEFI firmware (edk2-stable202611) | v1.1.1 | EDK II / Python |
-| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.4.0 | Python |
+| [kiln-hardware-profile](https://github.com/kiln-vm/kiln-hardware-profile) | Plan v2 plugin: coherent OEM hardware identity | v1.5.0 | Python |
 | [kiln-vm-check](https://github.com/kiln-vm/kiln-vm-check) | Windows guest identity & consistency inspector | v1.2.0 | Go |
 
 ## Documentation
@@ -569,6 +585,8 @@ kiln plugin input hardware-profile --fixture hardware-profile/tests/brand-mismat
 | `igb-16g-ram` | `pci.nic.model = "igb"` and the 16 GiB memory tier |
 | `custom-override-and-cpu` | `custom` profile with explicit SMBIOS, ACPI, PCI, `by_id` disk and CPU keys |
 | `preset-smbios-override` | your own values replace the preset's `uefi`, processor characteristics, memory widths and error correction |
+| `brand-over-preset` | `[identity] brand = "dell"` wins over `preset = "lenovo-legion"`; the other `config` keys still apply |
+| `brand-laptop-cpu-in-desktop` | a brand without any `config`; a desktop brand on a host with a laptop processor warns |
 | `passthrough-vga-warn` | `cpu.mode = "keep"`; VFIO passthrough next to a virtual VGA warns |
 | `brand-mismatch-warn` | Lenovo manufacturer with ASUS SubVendor; `hide_hypervisor` with `hv-*` left |
 | `strict-audit-fail` | with `audit.strict = true` a `QEMU` string or the vendor ID of a virtual platform fails |
@@ -591,10 +609,10 @@ The pictures in `docs/images/` are generated by `tools/readme-art/kiln-hardware-
 ```text
 kiln-hardware-profile/
 ├── hardware-profile/              installable plugin (directory name = plugin name)
-│   ├── plugin.toml                manifest: version 1.4.0, plan_version 2, timeout 5000 ms
+│   ├── plugin.toml                manifest: version 1.5.0, plan_version 2, timeout 5000 ms
 │   ├── hardware-profile.py        the whole plugin: catalogues, layers, engine modes, audit
 │   ├── assets/                    8 battery SSDTs (.aml) + README.md
-│   └── tests/                     20 fixtures (vm.toml, host.json, expect.json)
+│   └── tests/                     22 fixtures (vm.toml, host.json, expect.json)
 ├── docs/images/                   README pictures (light and dark)
 ├── README.md                      English (this file)
 ├── README.zh-CN.md                简体中文
